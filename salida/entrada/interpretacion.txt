@@ -1,0 +1,12 @@
+línea 10: printf → escribe en la salida estándar: "Cuantos numeros? "
+línea 11: scanf → lee de la entrada estándar (int) y lo guarda en 'n'; esas variables quedan inicializadas
+línea 13: for (i = 0; i < n; i ++): inicializa, evalúa la condición y aplica el paso en cada vuelta
+  línea 15: printf → escribe en la salida estándar: "Numero " + ⟨i + 1 : int⟩ + ": "
+  línea 16: scanf → lee de la entrada estándar (float) y lo guarda en 'x'; esas variables quedan inicializadas
+línea 20: if (n > 0 && suma >= 0.0): se evalúa la condición en tiempo de ejecución
+  línea 22: printf → escribe en la salida estándar: "Promedio = " + ⟨promedio : float⟩ + "\n"
+línea 23: else: se ejecuta si la condición anterior es falsa
+  línea 24: printf → escribe en la salida estándar: "Sin datos\n"
+línea 28: while (n > 0 && ! par): el cuerpo se repite mientras la condición sea verdadera
+línea 32: printf → escribe en la salida estándar: "n = " + ⟨n : int⟩ + ", opcion = " + ⟨opcion : char⟩ + "\n"
+línea 33: return 0: termina main

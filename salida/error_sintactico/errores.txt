@@ -1,0 +1,8 @@
+Error sintáctico [línea 4, columna 5]: se esperaba ';' (o la continuación de la expresión/instrucción) pero se encontró 'int'
+Error sintáctico [línea 4, columna 19]: se esperaba ')' pero se encontró ';'
+Error sintáctico [línea 5, columna 15]: se esperaba ')' (o la continuación de la expresión/instrucción) pero se encontró '{'
+Error sintáctico [línea 8, columna 11]: se esperaba '(' pero se encontró 'a'
+Error sintáctico [línea 8, columna 13]: se esperaba '%=', '*=', '++', '+=', '--', '-=', '/=', '=' pero se encontró '<'
+Error sintáctico [línea 11, columna 9]: se esperaba '!', '(', '-', 'false', 'true', un carácter, un número entero, un identificador, ... pero se encontró '*'
+
+Resumen: 6 error(es), 0 advertencia(s).

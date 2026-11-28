@@ -1,0 +1,9 @@
+línea 13: if (c == ok): se evalúa la condición en tiempo de ejecución
+línea 14: printf → escribe en la salida estándar: ⟨a : int⟩ + " " + "\n"
+línea 15: printf → escribe en la salida estándar: ⟨a : int⟩ + "\n"
+línea 16: printf → escribe en la salida estándar: ⟨c : char⟩ + "\n"
+línea 17: scanf → lee de la entrada estándar (float) y lo guarda en 'f'; esas variables quedan inicializadas
+línea 18: scanf → lee de la entrada estándar (int) y lo guarda en 'a'; esas variables quedan inicializadas
+línea 19: scanf → lee de la entrada estándar (?) y lo guarda en 'w'; esas variables quedan inicializadas
+línea 21: printf → escribe en la salida estándar: ⟨b : int⟩ + "\n"
+línea 22: return f: termina main

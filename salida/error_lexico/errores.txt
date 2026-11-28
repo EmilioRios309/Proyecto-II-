@@ -1,0 +1,7 @@
+Error léxico [línea 3, columna 13]: número mal formado '12ab'
+Error léxico [línea 4, columna 15]: carácter no reconocido '@'
+Error léxico [línea 5, columna 14]: literal de carácter mal formado ''xy''
+Error léxico [línea 6, columna 12]: cadena sin cerrar (falta '"' antes del fin de línea)
+Error léxico [línea 7, columna 11]: '|' solitario no es válido (¿quiso escribir '||'?)
+
+Resumen: 5 error(es), 0 advertencia(s).

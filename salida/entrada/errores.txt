@@ -1,0 +1,3 @@
+Sin errores ni advertencias.
+
+Resumen: 0 error(es), 0 advertencia(s).

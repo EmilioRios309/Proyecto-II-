@@ -1,0 +1,1 @@
+Análisis sintáctico omitido: corrija primero los errores léxicos.

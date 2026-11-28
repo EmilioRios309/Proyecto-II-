@@ -1,0 +1,53 @@
+﻿# Proyecto II: Analizador de un subconjunto de C
+
+Analizador léxico, sintáctico y semántico para un subconjunto del lenguaje C, escrito en Python. El análisis sintáctico usa un autómata de pila (APD) determinista sobre una gramática LL(1).
+
+## Qué hace
+
+Dado un archivo `.c`, genera en `salida/<nombre>/`:
+
+- `tokens.txt`: tabla de tokens.
+- `arbol.txt`, `arbol.dot`, `arbol.png`: árbol de derivación.
+- `traza_apd.txt`: traza del autómata de pila.
+- `errores.txt`: errores léxicos, sintácticos y semánticos.
+- `interpretacion.txt`: resultado de la interpretación del programa.
+
+## Estructura
+
+| Archivo | Contenido |
+|---|---|
+| `main.py` | Punto de entrada |
+| `lexer.py` | Analizador léxico |
+| `gramatica.py` | Gramática, FIRST/FOLLOW y tabla LL(1) |
+| `parser_apd.py` | Autómata de pila y árbol de derivación |
+| `semantico.py` | Análisis semántico |
+| `documentacion.py` | Generación del PDF de documentación |
+| `test_compilador.py` | Pruebas |
+| `ejemplos/` | Programas con errores léxicos, sintácticos y semánticos |
+| `documentos/` | Diagramas |
+| `salida/` | Resultados de ejemplo |
+
+## Requisitos
+
+Python 3 y las dependencias de `requirements.txt` (matplotlib, reportlab).
+
+```bash
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+```
+
+## Uso
+
+```bash
+python main.py entrada.c
+python main.py ejemplos/error_lexico.c -o mi_salida
+```
+
+## Pruebas
+
+```bash
+python -m unittest test_compilador.py
+```
+
+Documentación completa: `Documentacion_Analizador_C.pdf`.

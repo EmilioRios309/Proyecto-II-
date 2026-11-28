@@ -1,0 +1,650 @@
+Programa
+├── Directivas
+│   ├── PREP  «#include <stdio.h>»  (línea 1)
+│   └── Directivas
+│       └── ε
+├── 'int'
+├── 'main'
+├── '('
+├── ')'
+└── Bloque
+    ├── '{'
+    ├── Sentencias
+    │   ├── Sentencia
+    │   │   ├── Tipo
+    │   │   │   └── 'int'
+    │   │   ├── ListaDecl
+    │   │   │   ├── Declarador
+    │   │   │   │   ├── ID  «a»  (línea 3)
+    │   │   │   │   └── InicOpt
+    │   │   │   │       ├── '='
+    │   │   │   │       └── Expr
+    │   │   │   │           ├── Conj
+    │   │   │   │           │   ├── Igual
+    │   │   │   │           │   │   ├── Rel
+    │   │   │   │           │   │   │   ├── Suma
+    │   │   │   │           │   │   │   │   ├── Prod
+    │   │   │   │           │   │   │   │   │   ├── Unario
+    │   │   │   │           │   │   │   │   │   │   └── Primario
+    │   │   │   │           │   │   │   │   │   │       └── ENTERO  «3»  (línea 3)
+    │   │   │   │           │   │   │   │   │   └── ProdR
+    │   │   │   │           │   │   │   │   │       └── ε
+    │   │   │   │           │   │   │   │   └── SumaR
+    │   │   │   │           │   │   │   │       └── ε
+    │   │   │   │           │   │   │   └── RelR
+    │   │   │   │           │   │   │       └── ε
+    │   │   │   │           │   │   └── IgualR
+    │   │   │   │           │   │       └── ε
+    │   │   │   │           │   └── ConjR
+    │   │   │   │           │       └── ε
+    │   │   │   │           └── ExprR
+    │   │   │   │               └── ε
+    │   │   │   └── ListaDeclR
+    │   │   │       ├── ','
+    │   │   │       ├── Declarador
+    │   │   │       │   ├── ID  «b»  (línea 3)
+    │   │   │       │   └── InicOpt
+    │   │   │       │       └── ε
+    │   │   │       └── ListaDeclR
+    │   │   │           └── ε
+    │   │   └── ';'
+    │   └── Sentencias
+    │       ├── Sentencia
+    │       │   ├── Tipo
+    │       │   │   └── 'float'
+    │       │   ├── ListaDecl
+    │       │   │   ├── Declarador
+    │       │   │   │   ├── ID  «f»  (línea 4)
+    │       │   │   │   └── InicOpt
+    │       │   │   │       ├── '='
+    │       │   │   │       └── Expr
+    │       │   │   │           ├── Conj
+    │       │   │   │           │   ├── Igual
+    │       │   │   │           │   │   ├── Rel
+    │       │   │   │           │   │   │   ├── Suma
+    │       │   │   │           │   │   │   │   ├── Prod
+    │       │   │   │           │   │   │   │   │   ├── Unario
+    │       │   │   │           │   │   │   │   │   │   └── Primario
+    │       │   │   │           │   │   │   │   │   │       └── REAL  «2.5»  (línea 4)
+    │       │   │   │           │   │   │   │   │   └── ProdR
+    │       │   │   │           │   │   │   │   │       └── ε
+    │       │   │   │           │   │   │   │   └── SumaR
+    │       │   │   │           │   │   │   │       └── ε
+    │       │   │   │           │   │   │   └── RelR
+    │       │   │   │           │   │   │       └── ε
+    │       │   │   │           │   │   └── IgualR
+    │       │   │   │           │   │       └── ε
+    │       │   │   │           │   └── ConjR
+    │       │   │   │           │       └── ε
+    │       │   │   │           └── ExprR
+    │       │   │   │               └── ε
+    │       │   │   └── ListaDeclR
+    │       │   │       └── ε
+    │       │   └── ';'
+    │       └── Sentencias
+    │           ├── Sentencia
+    │           │   ├── Tipo
+    │           │   │   └── 'char'
+    │           │   ├── ListaDecl
+    │           │   │   ├── Declarador
+    │           │   │   │   ├── ID  «c»  (línea 5)
+    │           │   │   │   └── InicOpt
+    │           │   │   │       ├── '='
+    │           │   │   │       └── Expr
+    │           │   │   │           ├── Conj
+    │           │   │   │           │   ├── Igual
+    │           │   │   │           │   │   ├── Rel
+    │           │   │   │           │   │   │   ├── Suma
+    │           │   │   │           │   │   │   │   ├── Prod
+    │           │   │   │           │   │   │   │   │   ├── Unario
+    │           │   │   │           │   │   │   │   │   │   └── Primario
+    │           │   │   │           │   │   │   │   │   │       └── CARACTER  «'z'»  (línea 5)
+    │           │   │   │           │   │   │   │   │   └── ProdR
+    │           │   │   │           │   │   │   │   │       └── ε
+    │           │   │   │           │   │   │   │   └── SumaR
+    │           │   │   │           │   │   │   │       └── ε
+    │           │   │   │           │   │   │   └── RelR
+    │           │   │   │           │   │   │       └── ε
+    │           │   │   │           │   │   └── IgualR
+    │           │   │   │           │   │       └── ε
+    │           │   │   │           │   └── ConjR
+    │           │   │   │           │       └── ε
+    │           │   │   │           └── ExprR
+    │           │   │   │               └── ε
+    │           │   │   └── ListaDeclR
+    │           │   │       └── ε
+    │           │   └── ';'
+    │           └── Sentencias
+    │               ├── Sentencia
+    │               │   ├── Tipo
+    │               │   │   └── 'bool'
+    │               │   ├── ListaDecl
+    │               │   │   ├── Declarador
+    │               │   │   │   ├── ID  «ok»  (línea 6)
+    │               │   │   │   └── InicOpt
+    │               │   │   │       ├── '='
+    │               │   │   │       └── Expr
+    │               │   │   │           ├── Conj
+    │               │   │   │           │   ├── Igual
+    │               │   │   │           │   │   ├── Rel
+    │               │   │   │           │   │   │   ├── Suma
+    │               │   │   │           │   │   │   │   ├── Prod
+    │               │   │   │           │   │   │   │   │   ├── Unario
+    │               │   │   │           │   │   │   │   │   │   └── Primario
+    │               │   │   │           │   │   │   │   │   │       └── 'true'
+    │               │   │   │           │   │   │   │   │   └── ProdR
+    │               │   │   │           │   │   │   │   │       └── ε
+    │               │   │   │           │   │   │   │   └── SumaR
+    │               │   │   │           │   │   │   │       └── ε
+    │               │   │   │           │   │   │   └── RelR
+    │               │   │   │           │   │   │       └── ε
+    │               │   │   │           │   │   └── IgualR
+    │               │   │   │           │   │       └── ε
+    │               │   │   │           │   └── ConjR
+    │               │   │   │           │       └── ε
+    │               │   │   │           └── ExprR
+    │               │   │   │               └── ε
+    │               │   │   └── ListaDeclR
+    │               │   │       └── ε
+    │               │   └── ';'
+    │               └── Sentencias
+    │                   ├── Sentencia
+    │                   │   ├── Tipo
+    │                   │   │   └── 'int'
+    │                   │   ├── ListaDecl
+    │                   │   │   ├── Declarador
+    │                   │   │   │   ├── ID  «a»  (línea 7)
+    │                   │   │   │   └── InicOpt
+    │                   │   │   │       ├── '='
+    │                   │   │   │       └── Expr
+    │                   │   │   │           ├── Conj
+    │                   │   │   │           │   ├── Igual
+    │                   │   │   │           │   │   ├── Rel
+    │                   │   │   │           │   │   │   ├── Suma
+    │                   │   │   │           │   │   │   │   ├── Prod
+    │                   │   │   │           │   │   │   │   │   ├── Unario
+    │                   │   │   │           │   │   │   │   │   │   └── Primario
+    │                   │   │   │           │   │   │   │   │   │       └── ENTERO  «7»  (línea 7)
+    │                   │   │   │           │   │   │   │   │   └── ProdR
+    │                   │   │   │           │   │   │   │   │       └── ε
+    │                   │   │   │           │   │   │   │   └── SumaR
+    │                   │   │   │           │   │   │   │       └── ε
+    │                   │   │   │           │   │   │   └── RelR
+    │                   │   │   │           │   │   │       └── ε
+    │                   │   │   │           │   │   └── IgualR
+    │                   │   │   │           │   │       └── ε
+    │                   │   │   │           │   └── ConjR
+    │                   │   │   │           │       └── ε
+    │                   │   │   │           └── ExprR
+    │                   │   │   │               └── ε
+    │                   │   │   └── ListaDeclR
+    │                   │   │       └── ε
+    │                   │   └── ';'
+    │                   └── Sentencias
+    │                       ├── Sentencia
+    │                       │   └── SentSimple
+    │                       │       ├── ID  «z»  (línea 8)
+    │                       │       ├── SentId
+    │                       │       │   ├── OpAsig
+    │                       │       │   │   └── '='
+    │                       │       │   └── Expr
+    │                       │       │       ├── Conj
+    │                       │       │       │   ├── Igual
+    │                       │       │       │   │   ├── Rel
+    │                       │       │       │   │   │   ├── Suma
+    │                       │       │       │   │   │   │   ├── Prod
+    │                       │       │       │   │   │   │   │   ├── Unario
+    │                       │       │       │   │   │   │   │   │   └── Primario
+    │                       │       │       │   │   │   │   │   │       └── ID  «a»  (línea 8)
+    │                       │       │       │   │   │   │   │   └── ProdR
+    │                       │       │       │   │   │   │   │       └── ε
+    │                       │       │       │   │   │   │   └── SumaR
+    │                       │       │       │   │   │   │       ├── OpSuma
+    │                       │       │       │   │   │   │       │   └── '+'
+    │                       │       │       │   │   │   │       ├── Prod
+    │                       │       │       │   │   │   │       │   ├── Unario
+    │                       │       │       │   │   │   │       │   │   └── Primario
+    │                       │       │       │   │   │   │       │   │       └── ENTERO  «1»  (línea 8)
+    │                       │       │       │   │   │   │       │   └── ProdR
+    │                       │       │       │   │   │   │       │       └── ε
+    │                       │       │       │   │   │   │       └── SumaR
+    │                       │       │       │   │   │   │           └── ε
+    │                       │       │       │   │   │   └── RelR
+    │                       │       │       │   │   │       └── ε
+    │                       │       │       │   │   └── IgualR
+    │                       │       │       │   │       └── ε
+    │                       │       │       │   └── ConjR
+    │                       │       │       │       └── ε
+    │                       │       │       └── ExprR
+    │                       │       │           └── ε
+    │                       │       └── ';'
+    │                       └── Sentencias
+    │                           ├── Sentencia
+    │                           │   └── SentSimple
+    │                           │       ├── ID  «a»  (línea 9)
+    │                           │       ├── SentId
+    │                           │       │   ├── OpAsig
+    │                           │       │   │   └── '='
+    │                           │       │   └── Expr
+    │                           │       │       ├── Conj
+    │                           │       │       │   ├── Igual
+    │                           │       │       │   │   ├── Rel
+    │                           │       │       │   │   │   ├── Suma
+    │                           │       │       │   │   │   │   ├── Prod
+    │                           │       │       │   │   │   │   │   ├── Unario
+    │                           │       │       │   │   │   │   │   │   └── Primario
+    │                           │       │       │   │   │   │   │   │       └── ID  «f»  (línea 9)
+    │                           │       │       │   │   │   │   │   └── ProdR
+    │                           │       │       │   │   │   │   │       └── ε
+    │                           │       │       │   │   │   │   └── SumaR
+    │                           │       │       │   │   │   │       └── ε
+    │                           │       │       │   │   │   └── RelR
+    │                           │       │       │   │   │       └── ε
+    │                           │       │       │   │   └── IgualR
+    │                           │       │       │   │       └── ε
+    │                           │       │       │   └── ConjR
+    │                           │       │       │       └── ε
+    │                           │       │       └── ExprR
+    │                           │       │           └── ε
+    │                           │       └── ';'
+    │                           └── Sentencias
+    │                               ├── Sentencia
+    │                               │   └── SentSimple
+    │                               │       ├── ID  «b»  (línea 10)
+    │                               │       ├── SentId
+    │                               │       │   ├── OpAsig
+    │                               │       │   │   └── '='
+    │                               │       │   └── Expr
+    │                               │       │       ├── Conj
+    │                               │       │       │   ├── Igual
+    │                               │       │       │   │   ├── Rel
+    │                               │       │       │   │   │   ├── Suma
+    │                               │       │       │   │   │   │   ├── Prod
+    │                               │       │       │   │   │   │   │   ├── Unario
+    │                               │       │       │   │   │   │   │   │   └── Primario
+    │                               │       │       │   │   │   │   │   │       └── ID  «a»  (línea 10)
+    │                               │       │       │   │   │   │   │   └── ProdR
+    │                               │       │       │   │   │   │   │       ├── OpProd
+    │                               │       │       │   │   │   │   │       │   └── '%'
+    │                               │       │       │   │   │   │   │       ├── Unario
+    │                               │       │       │   │   │   │   │       │   └── Primario
+    │                               │       │       │   │   │   │   │       │       └── ID  «f»  (línea 10)
+    │                               │       │       │   │   │   │   │       └── ProdR
+    │                               │       │       │   │   │   │   │           └── ε
+    │                               │       │       │   │   │   │   └── SumaR
+    │                               │       │       │   │   │   │       └── ε
+    │                               │       │       │   │   │   └── RelR
+    │                               │       │       │   │   │       └── ε
+    │                               │       │       │   │   └── IgualR
+    │                               │       │       │   │       └── ε
+    │                               │       │       │   └── ConjR
+    │                               │       │       │       └── ε
+    │                               │       │       └── ExprR
+    │                               │       │           └── ε
+    │                               │       └── ';'
+    │                               └── Sentencias
+    │                                   ├── Sentencia
+    │                                   │   └── SentSimple
+    │                                   │       ├── ID  «ok»  (línea 11)
+    │                                   │       ├── SentId
+    │                                   │       │   ├── OpAsig
+    │                                   │       │   │   └── '='
+    │                                   │       │   └── Expr
+    │                                   │       │       ├── Conj
+    │                                   │       │       │   ├── Igual
+    │                                   │       │       │   │   ├── Rel
+    │                                   │       │       │   │   │   ├── Suma
+    │                                   │       │       │   │   │   │   ├── Prod
+    │                                   │       │       │   │   │   │   │   ├── Unario
+    │                                   │       │       │   │   │   │   │   │   └── Primario
+    │                                   │       │       │   │   │   │   │   │       └── ID  «ok»  (línea 11)
+    │                                   │       │       │   │   │   │   │   └── ProdR
+    │                                   │       │       │   │   │   │   │       └── ε
+    │                                   │       │       │   │   │   │   └── SumaR
+    │                                   │       │       │   │   │   │       ├── OpSuma
+    │                                   │       │       │   │   │   │       │   └── '+'
+    │                                   │       │       │   │   │   │       ├── Prod
+    │                                   │       │       │   │   │   │       │   ├── Unario
+    │                                   │       │       │   │   │   │       │   │   └── Primario
+    │                                   │       │       │   │   │   │       │   │       └── ENTERO  «1»  (línea 11)
+    │                                   │       │       │   │   │   │       │   └── ProdR
+    │                                   │       │       │   │   │   │       │       └── ε
+    │                                   │       │       │   │   │   │       └── SumaR
+    │                                   │       │       │   │   │   │           └── ε
+    │                                   │       │       │   │   │   └── RelR
+    │                                   │       │       │   │   │       └── ε
+    │                                   │       │       │   │   └── IgualR
+    │                                   │       │       │   │       └── ε
+    │                                   │       │       │   └── ConjR
+    │                                   │       │       │       └── ε
+    │                                   │       │       └── ExprR
+    │                                   │       │           └── ε
+    │                                   │       └── ';'
+    │                                   └── Sentencias
+    │                                       ├── Sentencia
+    │                                       │   └── SentSimple
+    │                                       │       ├── ID  «b»  (línea 12)
+    │                                       │       ├── SentId
+    │                                       │       │   ├── OpAsig
+    │                                       │       │   │   └── '='
+    │                                       │       │   └── Expr
+    │                                       │       │       ├── Conj
+    │                                       │       │       │   ├── Igual
+    │                                       │       │       │   │   ├── Rel
+    │                                       │       │       │   │   │   ├── Suma
+    │                                       │       │       │   │   │   │   ├── Prod
+    │                                       │       │       │   │   │   │   │   ├── Unario
+    │                                       │       │       │   │   │   │   │   │   └── Primario
+    │                                       │       │       │   │   │   │   │   │       └── ENTERO  «10»  (línea 12)
+    │                                       │       │       │   │   │   │   │   └── ProdR
+    │                                       │       │       │   │   │   │   │       ├── OpProd
+    │                                       │       │       │   │   │   │   │       │   └── '/'
+    │                                       │       │       │   │   │   │   │       ├── Unario
+    │                                       │       │       │   │   │   │   │       │   └── Primario
+    │                                       │       │       │   │   │   │   │       │       └── ENTERO  «0»  (línea 12)
+    │                                       │       │       │   │   │   │   │       └── ProdR
+    │                                       │       │       │   │   │   │   │           └── ε
+    │                                       │       │       │   │   │   │   └── SumaR
+    │                                       │       │       │   │   │   │       └── ε
+    │                                       │       │       │   │   │   └── RelR
+    │                                       │       │       │   │   │       └── ε
+    │                                       │       │       │   │   └── IgualR
+    │                                       │       │       │   │       └── ε
+    │                                       │       │       │   └── ConjR
+    │                                       │       │       │       └── ε
+    │                                       │       │       └── ExprR
+    │                                       │       │           └── ε
+    │                                       │       └── ';'
+    │                                       └── Sentencias
+    │                                           ├── Sentencia
+    │                                           │   ├── 'if'
+    │                                           │   ├── '('
+    │                                           │   ├── Expr
+    │                                           │   │   ├── Conj
+    │                                           │   │   │   ├── Igual
+    │                                           │   │   │   │   ├── Rel
+    │                                           │   │   │   │   │   ├── Suma
+    │                                           │   │   │   │   │   │   ├── Prod
+    │                                           │   │   │   │   │   │   │   ├── Unario
+    │                                           │   │   │   │   │   │   │   │   └── Primario
+    │                                           │   │   │   │   │   │   │   │       └── ID  «c»  (línea 13)
+    │                                           │   │   │   │   │   │   │   └── ProdR
+    │                                           │   │   │   │   │   │   │       └── ε
+    │                                           │   │   │   │   │   │   └── SumaR
+    │                                           │   │   │   │   │   │       └── ε
+    │                                           │   │   │   │   │   └── RelR
+    │                                           │   │   │   │   │       └── ε
+    │                                           │   │   │   │   └── IgualR
+    │                                           │   │   │   │       ├── OpIgual
+    │                                           │   │   │   │       │   └── '=='
+    │                                           │   │   │   │       ├── Rel
+    │                                           │   │   │   │       │   ├── Suma
+    │                                           │   │   │   │       │   │   ├── Prod
+    │                                           │   │   │   │       │   │   │   ├── Unario
+    │                                           │   │   │   │       │   │   │   │   └── Primario
+    │                                           │   │   │   │       │   │   │   │       └── ID  «ok»  (línea 13)
+    │                                           │   │   │   │       │   │   │   └── ProdR
+    │                                           │   │   │   │       │   │   │       └── ε
+    │                                           │   │   │   │       │   │   └── SumaR
+    │                                           │   │   │   │       │   │       └── ε
+    │                                           │   │   │   │       │   └── RelR
+    │                                           │   │   │   │       │       └── ε
+    │                                           │   │   │   │       └── IgualR
+    │                                           │   │   │   │           └── ε
+    │                                           │   │   │   └── ConjR
+    │                                           │   │   │       └── ε
+    │                                           │   │   └── ExprR
+    │                                           │   │       └── ε
+    │                                           │   ├── ')'
+    │                                           │   ├── Cuerpo
+    │                                           │   │   └── Bloque
+    │                                           │   │       ├── '{'
+    │                                           │   │       ├── Sentencias
+    │                                           │   │       │   ├── Sentencia
+    │                                           │   │       │   │   └── SentSimple
+    │                                           │   │       │   │       ├── ID  «b»  (línea 13)
+    │                                           │   │       │   │       ├── SentId
+    │                                           │   │       │   │       │   ├── OpAsig
+    │                                           │   │       │   │       │   │   └── '='
+    │                                           │   │       │   │       │   └── Expr
+    │                                           │   │       │   │       │       ├── Conj
+    │                                           │   │       │   │       │       │   ├── Igual
+    │                                           │   │       │   │       │       │   │   ├── Rel
+    │                                           │   │       │   │       │       │   │   │   ├── Suma
+    │                                           │   │       │   │       │       │   │   │   │   ├── Prod
+    │                                           │   │       │   │       │       │   │   │   │   │   ├── Unario
+    │                                           │   │       │   │       │       │   │   │   │   │   │   └── Primario
+    │                                           │   │       │   │       │       │   │   │   │   │   │       └── ENTERO  «1»  (línea 13)
+    │                                           │   │       │   │       │       │   │   │   │   │   └── ProdR
+    │                                           │   │       │   │       │       │   │   │   │   │       └── ε
+    │                                           │   │       │   │       │       │   │   │   │   └── SumaR
+    │                                           │   │       │   │       │       │   │   │   │       └── ε
+    │                                           │   │       │   │       │       │   │   │   └── RelR
+    │                                           │   │       │   │       │       │   │   │       └── ε
+    │                                           │   │       │   │       │       │   │   └── IgualR
+    │                                           │   │       │   │       │       │   │       └── ε
+    │                                           │   │       │   │       │       │   └── ConjR
+    │                                           │   │       │   │       │       │       └── ε
+    │                                           │   │       │   │       │       └── ExprR
+    │                                           │   │       │   │       │           └── ε
+    │                                           │   │       │   │       └── ';'
+    │                                           │   │       │   └── Sentencias
+    │                                           │   │       │       └── ε
+    │                                           │   │       └── '}'
+    │                                           │   └── SinoOpt
+    │                                           │       └── ε
+    │                                           └── Sentencias
+    │                                               ├── Sentencia
+    │                                               │   └── SentSimple
+    │                                               │       ├── 'printf'
+    │                                               │       ├── '('
+    │                                               │       ├── CADENA  «"%d %d\n"»  (línea 14)
+    │                                               │       ├── ArgsPrintf
+    │                                               │       │   ├── ','
+    │                                               │       │   ├── Expr
+    │                                               │       │   │   ├── Conj
+    │                                               │       │   │   │   ├── Igual
+    │                                               │       │   │   │   │   ├── Rel
+    │                                               │       │   │   │   │   │   ├── Suma
+    │                                               │       │   │   │   │   │   │   ├── Prod
+    │                                               │       │   │   │   │   │   │   │   ├── Unario
+    │                                               │       │   │   │   │   │   │   │   │   └── Primario
+    │                                               │       │   │   │   │   │   │   │   │       └── ID  «a»  (línea 14)
+    │                                               │       │   │   │   │   │   │   │   └── ProdR
+    │                                               │       │   │   │   │   │   │   │       └── ε
+    │                                               │       │   │   │   │   │   │   └── SumaR
+    │                                               │       │   │   │   │   │   │       └── ε
+    │                                               │       │   │   │   │   │   └── RelR
+    │                                               │       │   │   │   │   │       └── ε
+    │                                               │       │   │   │   │   └── IgualR
+    │                                               │       │   │   │   │       └── ε
+    │                                               │       │   │   │   └── ConjR
+    │                                               │       │   │   │       └── ε
+    │                                               │       │   │   └── ExprR
+    │                                               │       │   │       └── ε
+    │                                               │       │   └── ArgsPrintf
+    │                                               │       │       └── ε
+    │                                               │       ├── ')'
+    │                                               │       └── ';'
+    │                                               └── Sentencias
+    │                                                   ├── Sentencia
+    │                                                   │   └── SentSimple
+    │                                                   │       ├── 'printf'
+    │                                                   │       ├── '('
+    │                                                   │       ├── CADENA  «"%f\n"»  (línea 15)
+    │                                                   │       ├── ArgsPrintf
+    │                                                   │       │   ├── ','
+    │                                                   │       │   ├── Expr
+    │                                                   │       │   │   ├── Conj
+    │                                                   │       │   │   │   ├── Igual
+    │                                                   │       │   │   │   │   ├── Rel
+    │                                                   │       │   │   │   │   │   ├── Suma
+    │                                                   │       │   │   │   │   │   │   ├── Prod
+    │                                                   │       │   │   │   │   │   │   │   ├── Unario
+    │                                                   │       │   │   │   │   │   │   │   │   └── Primario
+    │                                                   │       │   │   │   │   │   │   │   │       └── ID  «a»  (línea 15)
+    │                                                   │       │   │   │   │   │   │   │   └── ProdR
+    │                                                   │       │   │   │   │   │   │   │       └── ε
+    │                                                   │       │   │   │   │   │   │   └── SumaR
+    │                                                   │       │   │   │   │   │   │       └── ε
+    │                                                   │       │   │   │   │   │   └── RelR
+    │                                                   │       │   │   │   │   │       └── ε
+    │                                                   │       │   │   │   │   └── IgualR
+    │                                                   │       │   │   │   │       └── ε
+    │                                                   │       │   │   │   └── ConjR
+    │                                                   │       │   │   │       └── ε
+    │                                                   │       │   │   └── ExprR
+    │                                                   │       │   │       └── ε
+    │                                                   │       │   └── ArgsPrintf
+    │                                                   │       │       └── ε
+    │                                                   │       ├── ')'
+    │                                                   │       └── ';'
+    │                                                   └── Sentencias
+    │                                                       ├── Sentencia
+    │                                                       │   └── SentSimple
+    │                                                       │       ├── 'printf'
+    │                                                       │       ├── '('
+    │                                                       │       ├── CADENA  «"%s\n"»  (línea 16)
+    │                                                       │       ├── ArgsPrintf
+    │                                                       │       │   ├── ','
+    │                                                       │       │   ├── Expr
+    │                                                       │       │   │   ├── Conj
+    │                                                       │       │   │   │   ├── Igual
+    │                                                       │       │   │   │   │   ├── Rel
+    │                                                       │       │   │   │   │   │   ├── Suma
+    │                                                       │       │   │   │   │   │   │   ├── Prod
+    │                                                       │       │   │   │   │   │   │   │   ├── Unario
+    │                                                       │       │   │   │   │   │   │   │   │   └── Primario
+    │                                                       │       │   │   │   │   │   │   │   │       └── ID  «c»  (línea 16)
+    │                                                       │       │   │   │   │   │   │   │   └── ProdR
+    │                                                       │       │   │   │   │   │   │   │       └── ε
+    │                                                       │       │   │   │   │   │   │   └── SumaR
+    │                                                       │       │   │   │   │   │   │       └── ε
+    │                                                       │       │   │   │   │   │   └── RelR
+    │                                                       │       │   │   │   │   │       └── ε
+    │                                                       │       │   │   │   │   └── IgualR
+    │                                                       │       │   │   │   │       └── ε
+    │                                                       │       │   │   │   └── ConjR
+    │                                                       │       │   │   │       └── ε
+    │                                                       │       │   │   └── ExprR
+    │                                                       │       │   │       └── ε
+    │                                                       │       │   └── ArgsPrintf
+    │                                                       │       │       └── ε
+    │                                                       │       ├── ')'
+    │                                                       │       └── ';'
+    │                                                       └── Sentencias
+    │                                                           ├── Sentencia
+    │                                                           │   └── SentSimple
+    │                                                           │       ├── 'scanf'
+    │                                                           │       ├── '('
+    │                                                           │       ├── CADENA  «"%d"»  (línea 17)
+    │                                                           │       ├── ArgsScanf
+    │                                                           │       │   ├── ','
+    │                                                           │       │   ├── '&'
+    │                                                           │       │   ├── ID  «f»  (línea 17)
+    │                                                           │       │   └── ArgsScanf
+    │                                                           │       │       └── ε
+    │                                                           │       ├── ')'
+    │                                                           │       └── ';'
+    │                                                           └── Sentencias
+    │                                                               ├── Sentencia
+    │                                                               │   └── SentSimple
+    │                                                               │       ├── 'scanf'
+    │                                                               │       ├── '('
+    │                                                               │       ├── CADENA  «"%d %d"»  (línea 18)
+    │                                                               │       ├── ArgsScanf
+    │                                                               │       │   ├── ','
+    │                                                               │       │   ├── '&'
+    │                                                               │       │   ├── ID  «a»  (línea 18)
+    │                                                               │       │   └── ArgsScanf
+    │                                                               │       │       └── ε
+    │                                                               │       ├── ')'
+    │                                                               │       └── ';'
+    │                                                               └── Sentencias
+    │                                                                   ├── Sentencia
+    │                                                                   │   └── SentSimple
+    │                                                                   │       ├── 'scanf'
+    │                                                                   │       ├── '('
+    │                                                                   │       ├── CADENA  «"%d"»  (línea 19)
+    │                                                                   │       ├── ArgsScanf
+    │                                                                   │       │   ├── ','
+    │                                                                   │       │   ├── '&'
+    │                                                                   │       │   ├── ID  «w»  (línea 19)
+    │                                                                   │       │   └── ArgsScanf
+    │                                                                   │       │       └── ε
+    │                                                                   │       ├── ')'
+    │                                                                   │       └── ';'
+    │                                                                   └── Sentencias
+    │                                                                       ├── Sentencia
+    │                                                                       │   ├── Tipo
+    │                                                                       │   │   └── 'int'
+    │                                                                       │   ├── ListaDecl
+    │                                                                       │   │   ├── Declarador
+    │                                                                       │   │   │   ├── ID  «sinuso»  (línea 20)
+    │                                                                       │   │   │   └── InicOpt
+    │                                                                       │   │   │       └── ε
+    │                                                                       │   │   └── ListaDeclR
+    │                                                                       │   │       └── ε
+    │                                                                       │   └── ';'
+    │                                                                       └── Sentencias
+    │                                                                           ├── Sentencia
+    │                                                                           │   └── SentSimple
+    │                                                                           │       ├── 'printf'
+    │                                                                           │       ├── '('
+    │                                                                           │       ├── CADENA  «"%d\n"»  (línea 21)
+    │                                                                           │       ├── ArgsPrintf
+    │                                                                           │       │   ├── ','
+    │                                                                           │       │   ├── Expr
+    │                                                                           │       │   │   ├── Conj
+    │                                                                           │       │   │   │   ├── Igual
+    │                                                                           │       │   │   │   │   ├── Rel
+    │                                                                           │       │   │   │   │   │   ├── Suma
+    │                                                                           │       │   │   │   │   │   │   ├── Prod
+    │                                                                           │       │   │   │   │   │   │   │   ├── Unario
+    │                                                                           │       │   │   │   │   │   │   │   │   └── Primario
+    │                                                                           │       │   │   │   │   │   │   │   │       └── ID  «b»  (línea 21)
+    │                                                                           │       │   │   │   │   │   │   │   └── ProdR
+    │                                                                           │       │   │   │   │   │   │   │       └── ε
+    │                                                                           │       │   │   │   │   │   │   └── SumaR
+    │                                                                           │       │   │   │   │   │   │       └── ε
+    │                                                                           │       │   │   │   │   │   └── RelR
+    │                                                                           │       │   │   │   │   │       └── ε
+    │                                                                           │       │   │   │   │   └── IgualR
+    │                                                                           │       │   │   │   │       └── ε
+    │                                                                           │       │   │   │   └── ConjR
+    │                                                                           │       │   │   │       └── ε
+    │                                                                           │       │   │   └── ExprR
+    │                                                                           │       │   │       └── ε
+    │                                                                           │       │   └── ArgsPrintf
+    │                                                                           │       │       └── ε
+    │                                                                           │       ├── ')'
+    │                                                                           │       └── ';'
+    │                                                                           └── Sentencias
+    │                                                                               ├── Sentencia
+    │                                                                               │   └── SentSimple
+    │                                                                               │       ├── 'return'
+    │                                                                               │       ├── Expr
+    │                                                                               │       │   ├── Conj
+    │                                                                               │       │   │   ├── Igual
+    │                                                                               │       │   │   │   ├── Rel
+    │                                                                               │       │   │   │   │   ├── Suma
+    │                                                                               │       │   │   │   │   │   ├── Prod
+    │                                                                               │       │   │   │   │   │   │   ├── Unario
+    │                                                                               │       │   │   │   │   │   │   │   └── Primario
+    │                                                                               │       │   │   │   │   │   │   │       └── ID  «f»  (línea 22)
+    │                                                                               │       │   │   │   │   │   │   └── ProdR
+    │                                                                               │       │   │   │   │   │   │       └── ε
+    │                                                                               │       │   │   │   │   │   └── SumaR
+    │                                                                               │       │   │   │   │   │       └── ε
+    │                                                                               │       │   │   │   │   └── RelR
+    │                                                                               │       │   │   │   │       └── ε
+    │                                                                               │       │   │   │   └── IgualR
+    │                                                                               │       │   │   │       └── ε
+    │                                                                               │       │   │   └── ConjR
+    │                                                                               │       │   │       └── ε
+    │                                                                               │       │   └── ExprR
+    │                                                                               │       │       └── ε
+    │                                                                               │       └── ';'
+    │                                                                               └── Sentencias
+    │                                                                                   └── ε
+    └── '}'

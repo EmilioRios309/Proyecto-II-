@@ -1,0 +1,165 @@
+(q_ini, [PREP int main ( ...], Z0)
+(q[PREP], [int main ( ) ...], Programa Z0)   -- δ(q_ini, PREP, Z0)
+(q[PREP], [int main ( ) ...], Directivas int main ( ) Bloque Z0)   -- δ(q[PREP], ε, Programa): Programa → Directivas int main ( ) Bloque
+(q[PREP], [int main ( ) ...], PREP Directivas int main ( ) Bloque ...)   -- δ(q[PREP], ε, Directivas): Directivas → PREP Directivas
+(q[int], [main ( ) { ...], Directivas int main ( ) Bloque Z0)   -- δ(q[PREP], int, PREP): emparejar PREP, desapilar y leer int
+(q[int], [main ( ) { ...], int main ( ) Bloque Z0)   -- δ(q[int], ε, Directivas): Directivas → ε
+(q[main], [( ) { int ...], main ( ) Bloque Z0)   -- δ(q[int], main, int): emparejar int, desapilar y leer main
+(q[(], [) { int ID ...], ( ) Bloque Z0)   -- δ(q[main], (, main): emparejar main, desapilar y leer (
+(q[)], [{ int ID = ...], ) Bloque Z0)   -- δ(q[(], ), (): emparejar (, desapilar y leer )
+(q[{], [int ID = ENTERO ...], Bloque Z0)   -- δ(q[)], {, )): emparejar ), desapilar y leer {
+(q[{], [int ID = ENTERO ...], { Sentencias } Z0)   -- δ(q[{], ε, Bloque): Bloque → { Sentencias }
+(q[int], [ID = ENTERO int ...], Sentencias } Z0)   -- δ(q[{], int, {): emparejar {, desapilar y leer int
+(q[int], [ID = ENTERO int ...], Sentencia Sentencias } Z0)   -- δ(q[int], ε, Sentencias): Sentencias → Sentencia Sentencias
+(q[int], [ID = ENTERO int ...], Tipo ListaDecl ; Sentencias } Z0)   -- δ(q[int], ε, Sentencia): Sentencia → Tipo ListaDecl ;
+(q[int], [ID = ENTERO int ...], int ListaDecl ; Sentencias } Z0)   -- δ(q[int], ε, Tipo): Tipo → int
+(q[ID], [= ENTERO int ID ...], ListaDecl ; Sentencias } Z0)   -- δ(q[int], ID, int): emparejar int, desapilar y leer ID
+(q[ID], [= ENTERO int ID ...], Declarador ListaDeclR ; Sentencias } Z0)   -- δ(q[ID], ε, ListaDecl): ListaDecl → Declarador ListaDeclR
+(q[ID], [= ENTERO int ID ...], ID InicOpt ListaDeclR ; Sentencias } Z0)   -- δ(q[ID], ε, Declarador): Declarador → ID InicOpt
+(q[=], [ENTERO int ID = ...], InicOpt ListaDeclR ; Sentencias } Z0)   -- δ(q[ID], =, ID): emparejar ID, desapilar y leer =
+(q[=], [ENTERO int ID = ...], = Expr ListaDeclR ; Sentencias } Z0)   -- δ(q[=], ε, InicOpt): InicOpt → = Expr
+(q[ENTERO], [int ID = ( ...], Expr ListaDeclR ; Sentencias } Z0)   -- δ(q[=], ENTERO, =): emparejar =, desapilar y leer ENTERO
+(q[ENTERO], [int ID = ( ...], Conj ExprR ListaDeclR ; Sentencias } Z0)   -- δ(q[ENTERO], ε, Expr): Expr → Conj ExprR
+(q[ENTERO], [int ID = ( ...], Igual ConjR ExprR ListaDeclR ; Sentencias } ...)   -- δ(q[ENTERO], ε, Conj): Conj → Igual ConjR
+(q[ENTERO], [int ID = ( ...], Rel IgualR ConjR ExprR ListaDeclR ; Sentencias ...)   -- δ(q[ENTERO], ε, Igual): Igual → Rel IgualR
+(q[ENTERO], [int ID = ( ...], Suma RelR IgualR ConjR ExprR ListaDeclR ; ...)   -- δ(q[ENTERO], ε, Rel): Rel → Suma RelR
+(q[ENTERO], [int ID = ( ...], Prod SumaR RelR IgualR ConjR ExprR ListaDeclR ...)   -- δ(q[ENTERO], ε, Suma): Suma → Prod SumaR
+(q[ENTERO], [int ID = ( ...], Unario ProdR SumaR RelR IgualR ConjR ExprR ...)   -- δ(q[ENTERO], ε, Prod): Prod → Unario ProdR
+(q[ENTERO], [int ID = ( ...], Primario ProdR SumaR RelR IgualR ConjR ExprR ...)   -- δ(q[ENTERO], ε, Unario): Unario → Primario
+(q[ENTERO], [int ID = ( ...], ENTERO ProdR SumaR RelR IgualR ConjR ExprR ...)   -- δ(q[ENTERO], ε, Primario): Primario → ENTERO
+(q[int], [ID = ( ID ...], ProdR SumaR RelR IgualR ConjR ExprR ListaDeclR ...)   -- δ(q[ENTERO], int, ENTERO): emparejar ENTERO, desapilar y leer int
+   -- recuperación de errores: se descarta hasta 'int'
+(q[int], [ID = ( ID ...], Sentencia Sentencias } Z0)   -- δ(q[int], ε, Sentencias): Sentencias → Sentencia Sentencias
+(q[int], [ID = ( ID ...], Tipo ListaDecl ; Sentencias } Z0)   -- δ(q[int], ε, Sentencia): Sentencia → Tipo ListaDecl ;
+(q[int], [ID = ( ID ...], int ListaDecl ; Sentencias } Z0)   -- δ(q[int], ε, Tipo): Tipo → int
+(q[ID], [= ( ID + ...], ListaDecl ; Sentencias } Z0)   -- δ(q[int], ID, int): emparejar int, desapilar y leer ID
+(q[ID], [= ( ID + ...], Declarador ListaDeclR ; Sentencias } Z0)   -- δ(q[ID], ε, ListaDecl): ListaDecl → Declarador ListaDeclR
+(q[ID], [= ( ID + ...], ID InicOpt ListaDeclR ; Sentencias } Z0)   -- δ(q[ID], ε, Declarador): Declarador → ID InicOpt
+(q[=], [( ID + ENTERO ...], InicOpt ListaDeclR ; Sentencias } Z0)   -- δ(q[ID], =, ID): emparejar ID, desapilar y leer =
+(q[=], [( ID + ENTERO ...], = Expr ListaDeclR ; Sentencias } Z0)   -- δ(q[=], ε, InicOpt): InicOpt → = Expr
+(q[(], [ID + ENTERO ; ...], Expr ListaDeclR ; Sentencias } Z0)   -- δ(q[=], (, =): emparejar =, desapilar y leer (
+(q[(], [ID + ENTERO ; ...], Conj ExprR ListaDeclR ; Sentencias } Z0)   -- δ(q[(], ε, Expr): Expr → Conj ExprR
+(q[(], [ID + ENTERO ; ...], Igual ConjR ExprR ListaDeclR ; Sentencias } ...)   -- δ(q[(], ε, Conj): Conj → Igual ConjR
+(q[(], [ID + ENTERO ; ...], Rel IgualR ConjR ExprR ListaDeclR ; Sentencias ...)   -- δ(q[(], ε, Igual): Igual → Rel IgualR
+(q[(], [ID + ENTERO ; ...], Suma RelR IgualR ConjR ExprR ListaDeclR ; ...)   -- δ(q[(], ε, Rel): Rel → Suma RelR
+(q[(], [ID + ENTERO ; ...], Prod SumaR RelR IgualR ConjR ExprR ListaDeclR ...)   -- δ(q[(], ε, Suma): Suma → Prod SumaR
+(q[(], [ID + ENTERO ; ...], Unario ProdR SumaR RelR IgualR ConjR ExprR ...)   -- δ(q[(], ε, Prod): Prod → Unario ProdR
+(q[(], [ID + ENTERO ; ...], Primario ProdR SumaR RelR IgualR ConjR ExprR ...)   -- δ(q[(], ε, Unario): Unario → Primario
+(q[(], [ID + ENTERO ; ...], ( Expr ) ProdR SumaR RelR IgualR ...)   -- δ(q[(], ε, Primario): Primario → ( Expr )
+(q[ID], [+ ENTERO ; if ...], Expr ) ProdR SumaR RelR IgualR ConjR ...)   -- δ(q[(], ID, (): emparejar (, desapilar y leer ID
+(q[ID], [+ ENTERO ; if ...], Conj ExprR ) ProdR SumaR RelR IgualR ...)   -- δ(q[ID], ε, Expr): Expr → Conj ExprR
+(q[ID], [+ ENTERO ; if ...], Igual ConjR ExprR ) ProdR SumaR RelR ...)   -- δ(q[ID], ε, Conj): Conj → Igual ConjR
+(q[ID], [+ ENTERO ; if ...], Rel IgualR ConjR ExprR ) ProdR SumaR ...)   -- δ(q[ID], ε, Igual): Igual → Rel IgualR
+(q[ID], [+ ENTERO ; if ...], Suma RelR IgualR ConjR ExprR ) ProdR ...)   -- δ(q[ID], ε, Rel): Rel → Suma RelR
+(q[ID], [+ ENTERO ; if ...], Prod SumaR RelR IgualR ConjR ExprR ) ...)   -- δ(q[ID], ε, Suma): Suma → Prod SumaR
+(q[ID], [+ ENTERO ; if ...], Unario ProdR SumaR RelR IgualR ConjR ExprR ...)   -- δ(q[ID], ε, Prod): Prod → Unario ProdR
+(q[ID], [+ ENTERO ; if ...], Primario ProdR SumaR RelR IgualR ConjR ExprR ...)   -- δ(q[ID], ε, Unario): Unario → Primario
+(q[ID], [+ ENTERO ; if ...], ID ProdR SumaR RelR IgualR ConjR ExprR ...)   -- δ(q[ID], ε, Primario): Primario → ID
+(q[+], [ENTERO ; if ( ...], ProdR SumaR RelR IgualR ConjR ExprR ) ...)   -- δ(q[ID], +, ID): emparejar ID, desapilar y leer +
+(q[+], [ENTERO ; if ( ...], SumaR RelR IgualR ConjR ExprR ) ProdR ...)   -- δ(q[+], ε, ProdR): ProdR → ε
+(q[+], [ENTERO ; if ( ...], OpSuma Prod SumaR RelR IgualR ConjR ExprR ...)   -- δ(q[+], ε, SumaR): SumaR → OpSuma Prod SumaR
+(q[+], [ENTERO ; if ( ...], + Prod SumaR RelR IgualR ConjR ExprR ...)   -- δ(q[+], ε, OpSuma): OpSuma → +
+(q[ENTERO], [; if ( ID ...], Prod SumaR RelR IgualR ConjR ExprR ) ...)   -- δ(q[+], ENTERO, +): emparejar +, desapilar y leer ENTERO
+(q[ENTERO], [; if ( ID ...], Unario ProdR SumaR RelR IgualR ConjR ExprR ...)   -- δ(q[ENTERO], ε, Prod): Prod → Unario ProdR
+(q[ENTERO], [; if ( ID ...], Primario ProdR SumaR RelR IgualR ConjR ExprR ...)   -- δ(q[ENTERO], ε, Unario): Unario → Primario
+(q[ENTERO], [; if ( ID ...], ENTERO ProdR SumaR RelR IgualR ConjR ExprR ...)   -- δ(q[ENTERO], ε, Primario): Primario → ENTERO
+(q[;], [if ( ID > ...], ProdR SumaR RelR IgualR ConjR ExprR ) ...)   -- δ(q[ENTERO], ;, ENTERO): emparejar ENTERO, desapilar y leer ;
+(q[;], [if ( ID > ...], SumaR RelR IgualR ConjR ExprR ) ProdR ...)   -- δ(q[;], ε, ProdR): ProdR → ε
+(q[;], [if ( ID > ...], RelR IgualR ConjR ExprR ) ProdR SumaR ...)   -- δ(q[;], ε, SumaR): SumaR → ε
+(q[;], [if ( ID > ...], IgualR ConjR ExprR ) ProdR SumaR RelR ...)   -- δ(q[;], ε, RelR): RelR → ε
+(q[;], [if ( ID > ...], ConjR ExprR ) ProdR SumaR RelR IgualR ...)   -- δ(q[;], ε, IgualR): IgualR → ε
+(q[;], [if ( ID > ...], ExprR ) ProdR SumaR RelR IgualR ConjR ...)   -- δ(q[;], ε, ConjR): ConjR → ε
+(q[;], [if ( ID > ...], ) ProdR SumaR RelR IgualR ConjR ExprR ...)   -- δ(q[;], ε, ExprR): ExprR → ε
+   -- recuperación de errores: se descarta hasta 'if'
+(q[if], [( ID > ID ...], Sentencia Sentencias } Z0)   -- δ(q[if], ε, Sentencias): Sentencias → Sentencia Sentencias
+(q[if], [( ID > ID ...], if ( Expr ) Cuerpo SinoOpt Sentencias ...)   -- δ(q[if], ε, Sentencia): Sentencia → if ( Expr ) Cuerpo SinoOpt
+(q[(], [ID > ID { ...], ( Expr ) Cuerpo SinoOpt Sentencias } ...)   -- δ(q[if], (, if): emparejar if, desapilar y leer (
+(q[ID], [> ID { printf ...], Expr ) Cuerpo SinoOpt Sentencias } Z0)   -- δ(q[(], ID, (): emparejar (, desapilar y leer ID
+(q[ID], [> ID { printf ...], Conj ExprR ) Cuerpo SinoOpt Sentencias } ...)   -- δ(q[ID], ε, Expr): Expr → Conj ExprR
+(q[ID], [> ID { printf ...], Igual ConjR ExprR ) Cuerpo SinoOpt Sentencias ...)   -- δ(q[ID], ε, Conj): Conj → Igual ConjR
+(q[ID], [> ID { printf ...], Rel IgualR ConjR ExprR ) Cuerpo SinoOpt ...)   -- δ(q[ID], ε, Igual): Igual → Rel IgualR
+(q[ID], [> ID { printf ...], Suma RelR IgualR ConjR ExprR ) Cuerpo ...)   -- δ(q[ID], ε, Rel): Rel → Suma RelR
+(q[ID], [> ID { printf ...], Prod SumaR RelR IgualR ConjR ExprR ) ...)   -- δ(q[ID], ε, Suma): Suma → Prod SumaR
+(q[ID], [> ID { printf ...], Unario ProdR SumaR RelR IgualR ConjR ExprR ...)   -- δ(q[ID], ε, Prod): Prod → Unario ProdR
+(q[ID], [> ID { printf ...], Primario ProdR SumaR RelR IgualR ConjR ExprR ...)   -- δ(q[ID], ε, Unario): Unario → Primario
+(q[ID], [> ID { printf ...], ID ProdR SumaR RelR IgualR ConjR ExprR ...)   -- δ(q[ID], ε, Primario): Primario → ID
+(q[>], [ID { printf ( ...], ProdR SumaR RelR IgualR ConjR ExprR ) ...)   -- δ(q[ID], >, ID): emparejar ID, desapilar y leer >
+(q[>], [ID { printf ( ...], SumaR RelR IgualR ConjR ExprR ) Cuerpo ...)   -- δ(q[>], ε, ProdR): ProdR → ε
+(q[>], [ID { printf ( ...], RelR IgualR ConjR ExprR ) Cuerpo SinoOpt ...)   -- δ(q[>], ε, SumaR): SumaR → ε
+(q[>], [ID { printf ( ...], OpRel Suma RelR IgualR ConjR ExprR ) ...)   -- δ(q[>], ε, RelR): RelR → OpRel Suma RelR
+(q[>], [ID { printf ( ...], > Suma RelR IgualR ConjR ExprR ) ...)   -- δ(q[>], ε, OpRel): OpRel → >
+(q[ID], [{ printf ( CADENA ...], Suma RelR IgualR ConjR ExprR ) Cuerpo ...)   -- δ(q[>], ID, >): emparejar >, desapilar y leer ID
+(q[ID], [{ printf ( CADENA ...], Prod SumaR RelR IgualR ConjR ExprR ) ...)   -- δ(q[ID], ε, Suma): Suma → Prod SumaR
+(q[ID], [{ printf ( CADENA ...], Unario ProdR SumaR RelR IgualR ConjR ExprR ...)   -- δ(q[ID], ε, Prod): Prod → Unario ProdR
+(q[ID], [{ printf ( CADENA ...], Primario ProdR SumaR RelR IgualR ConjR ExprR ...)   -- δ(q[ID], ε, Unario): Unario → Primario
+(q[ID], [{ printf ( CADENA ...], ID ProdR SumaR RelR IgualR ConjR ExprR ...)   -- δ(q[ID], ε, Primario): Primario → ID
+(q[{], [printf ( CADENA ) ...], ProdR SumaR RelR IgualR ConjR ExprR ) ...)   -- δ(q[ID], {, ID): emparejar ID, desapilar y leer {
+   -- recuperación de errores: se descarta hasta '{'
+(q[{], [printf ( CADENA ) ...], Sentencia Sentencias } Z0)   -- δ(q[{], ε, Sentencias): Sentencias → Sentencia Sentencias
+(q[{], [printf ( CADENA ) ...], Bloque Sentencias } Z0)   -- δ(q[{], ε, Sentencia): Sentencia → Bloque
+(q[{], [printf ( CADENA ) ...], { Sentencias } Sentencias } Z0)   -- δ(q[{], ε, Bloque): Bloque → { Sentencias }
+(q[printf], [( CADENA ) ; ...], Sentencias } Sentencias } Z0)   -- δ(q[{], printf, {): emparejar {, desapilar y leer printf
+(q[printf], [( CADENA ) ; ...], Sentencia Sentencias } Sentencias } Z0)   -- δ(q[printf], ε, Sentencias): Sentencias → Sentencia Sentencias
+(q[printf], [( CADENA ) ; ...], SentSimple Sentencias } Sentencias } Z0)   -- δ(q[printf], ε, Sentencia): Sentencia → SentSimple
+(q[printf], [( CADENA ) ; ...], printf ( CADENA ArgsPrintf ) ; Sentencias ...)   -- δ(q[printf], ε, SentSimple): SentSimple → printf ( CADENA ArgsPrintf ) ;
+(q[(], [CADENA ) ; } ...], ( CADENA ArgsPrintf ) ; Sentencias } ...)   -- δ(q[printf], (, printf): emparejar printf, desapilar y leer (
+(q[CADENA], [) ; } while ...], CADENA ArgsPrintf ) ; Sentencias } Sentencias ...)   -- δ(q[(], CADENA, (): emparejar (, desapilar y leer CADENA
+(q[)], [; } while ID ...], ArgsPrintf ) ; Sentencias } Sentencias } ...)   -- δ(q[CADENA], ), CADENA): emparejar CADENA, desapilar y leer )
+(q[)], [; } while ID ...], ) ; Sentencias } Sentencias } Z0)   -- δ(q[)], ε, ArgsPrintf): ArgsPrintf → ε
+(q[;], [} while ID < ...], ; Sentencias } Sentencias } Z0)   -- δ(q[)], ;, )): emparejar ), desapilar y leer ;
+(q[}], [while ID < ENTERO ...], Sentencias } Sentencias } Z0)   -- δ(q[;], }, ;): emparejar ;, desapilar y leer }
+(q[}], [while ID < ENTERO ...], } Sentencias } Z0)   -- δ(q[}], ε, Sentencias): Sentencias → ε
+(q[while], [ID < ENTERO ) ...], Sentencias } Z0)   -- δ(q[}], while, }): emparejar }, desapilar y leer while
+(q[while], [ID < ENTERO ) ...], Sentencia Sentencias } Z0)   -- δ(q[while], ε, Sentencias): Sentencias → Sentencia Sentencias
+(q[while], [ID < ENTERO ) ...], while ( Expr ) Cuerpo Sentencias } ...)   -- δ(q[while], ε, Sentencia): Sentencia → while ( Expr ) Cuerpo
+(q[ID], [< ENTERO ) { ...], ( Expr ) Cuerpo Sentencias } Z0)   -- δ(q[while], ID, while): emparejar while, desapilar y leer ID
+   -- recuperación de errores: se descarta hasta 'a'
+(q[ID], [< ENTERO ) { ...], Sentencia Sentencias } Z0)   -- δ(q[ID], ε, Sentencias): Sentencias → Sentencia Sentencias
+(q[ID], [< ENTERO ) { ...], SentSimple Sentencias } Z0)   -- δ(q[ID], ε, Sentencia): Sentencia → SentSimple
+(q[ID], [< ENTERO ) { ...], ID SentId ; Sentencias } Z0)   -- δ(q[ID], ε, SentSimple): SentSimple → ID SentId ;
+(q[<], [ENTERO ) { ID ...], SentId ; Sentencias } Z0)   -- δ(q[ID], <, ID): emparejar ID, desapilar y leer <
+   -- recuperación de errores: se descarta hasta '{'
+(q[{], [ID ++ ; } ...], Sentencia Sentencias } Z0)   -- δ(q[{], ε, Sentencias): Sentencias → Sentencia Sentencias
+(q[{], [ID ++ ; } ...], Bloque Sentencias } Z0)   -- δ(q[{], ε, Sentencia): Sentencia → Bloque
+(q[{], [ID ++ ; } ...], { Sentencias } Sentencias } Z0)   -- δ(q[{], ε, Bloque): Bloque → { Sentencias }
+(q[ID], [++ ; } ID ...], Sentencias } Sentencias } Z0)   -- δ(q[{], ID, {): emparejar {, desapilar y leer ID
+(q[ID], [++ ; } ID ...], Sentencia Sentencias } Sentencias } Z0)   -- δ(q[ID], ε, Sentencias): Sentencias → Sentencia Sentencias
+(q[ID], [++ ; } ID ...], SentSimple Sentencias } Sentencias } Z0)   -- δ(q[ID], ε, Sentencia): Sentencia → SentSimple
+(q[ID], [++ ; } ID ...], ID SentId ; Sentencias } Sentencias } ...)   -- δ(q[ID], ε, SentSimple): SentSimple → ID SentId ;
+(q[++], [; } ID = ...], SentId ; Sentencias } Sentencias } Z0)   -- δ(q[ID], ++, ID): emparejar ID, desapilar y leer ++
+(q[++], [; } ID = ...], ++ ; Sentencias } Sentencias } Z0)   -- δ(q[++], ε, SentId): SentId → ++
+(q[;], [} ID = * ...], ; Sentencias } Sentencias } Z0)   -- δ(q[++], ;, ++): emparejar ++, desapilar y leer ;
+(q[}], [ID = * ENTERO ...], Sentencias } Sentencias } Z0)   -- δ(q[;], }, ;): emparejar ;, desapilar y leer }
+(q[}], [ID = * ENTERO ...], } Sentencias } Z0)   -- δ(q[}], ε, Sentencias): Sentencias → ε
+(q[ID], [= * ENTERO ; ...], Sentencias } Z0)   -- δ(q[}], ID, }): emparejar }, desapilar y leer ID
+(q[ID], [= * ENTERO ; ...], Sentencia Sentencias } Z0)   -- δ(q[ID], ε, Sentencias): Sentencias → Sentencia Sentencias
+(q[ID], [= * ENTERO ; ...], SentSimple Sentencias } Z0)   -- δ(q[ID], ε, Sentencia): Sentencia → SentSimple
+(q[ID], [= * ENTERO ; ...], ID SentId ; Sentencias } Z0)   -- δ(q[ID], ε, SentSimple): SentSimple → ID SentId ;
+(q[=], [* ENTERO ; return ...], SentId ; Sentencias } Z0)   -- δ(q[ID], =, ID): emparejar ID, desapilar y leer =
+(q[=], [* ENTERO ; return ...], OpAsig Expr ; Sentencias } Z0)   -- δ(q[=], ε, SentId): SentId → OpAsig Expr
+(q[=], [* ENTERO ; return ...], = Expr ; Sentencias } Z0)   -- δ(q[=], ε, OpAsig): OpAsig → =
+(q[*], [ENTERO ; return ENTERO ...], Expr ; Sentencias } Z0)   -- δ(q[=], *, =): emparejar =, desapilar y leer *
+   -- recuperación de errores: se descarta hasta 'return'
+(q[return], [ENTERO ; } $], Sentencia Sentencias } Z0)   -- δ(q[return], ε, Sentencias): Sentencias → Sentencia Sentencias
+(q[return], [ENTERO ; } $], SentSimple Sentencias } Z0)   -- δ(q[return], ε, Sentencia): Sentencia → SentSimple
+(q[return], [ENTERO ; } $], return Expr ; Sentencias } Z0)   -- δ(q[return], ε, SentSimple): SentSimple → return Expr ;
+(q[ENTERO], [; } $], Expr ; Sentencias } Z0)   -- δ(q[return], ENTERO, return): emparejar return, desapilar y leer ENTERO
+(q[ENTERO], [; } $], Conj ExprR ; Sentencias } Z0)   -- δ(q[ENTERO], ε, Expr): Expr → Conj ExprR
+(q[ENTERO], [; } $], Igual ConjR ExprR ; Sentencias } Z0)   -- δ(q[ENTERO], ε, Conj): Conj → Igual ConjR
+(q[ENTERO], [; } $], Rel IgualR ConjR ExprR ; Sentencias } ...)   -- δ(q[ENTERO], ε, Igual): Igual → Rel IgualR
+(q[ENTERO], [; } $], Suma RelR IgualR ConjR ExprR ; Sentencias ...)   -- δ(q[ENTERO], ε, Rel): Rel → Suma RelR
+(q[ENTERO], [; } $], Prod SumaR RelR IgualR ConjR ExprR ; ...)   -- δ(q[ENTERO], ε, Suma): Suma → Prod SumaR
+(q[ENTERO], [; } $], Unario ProdR SumaR RelR IgualR ConjR ExprR ...)   -- δ(q[ENTERO], ε, Prod): Prod → Unario ProdR
+(q[ENTERO], [; } $], Primario ProdR SumaR RelR IgualR ConjR ExprR ...)   -- δ(q[ENTERO], ε, Unario): Unario → Primario
+(q[ENTERO], [; } $], ENTERO ProdR SumaR RelR IgualR ConjR ExprR ...)   -- δ(q[ENTERO], ε, Primario): Primario → ENTERO
+(q[;], [} $], ProdR SumaR RelR IgualR ConjR ExprR ; ...)   -- δ(q[ENTERO], ;, ENTERO): emparejar ENTERO, desapilar y leer ;
+(q[;], [} $], SumaR RelR IgualR ConjR ExprR ; Sentencias ...)   -- δ(q[;], ε, ProdR): ProdR → ε
+(q[;], [} $], RelR IgualR ConjR ExprR ; Sentencias } ...)   -- δ(q[;], ε, SumaR): SumaR → ε
+(q[;], [} $], IgualR ConjR ExprR ; Sentencias } Z0)   -- δ(q[;], ε, RelR): RelR → ε
+(q[;], [} $], ConjR ExprR ; Sentencias } Z0)   -- δ(q[;], ε, IgualR): IgualR → ε
+(q[;], [} $], ExprR ; Sentencias } Z0)   -- δ(q[;], ε, ConjR): ConjR → ε
+(q[;], [} $], ; Sentencias } Z0)   -- δ(q[;], ε, ExprR): ExprR → ε
+(q[}], [$], Sentencias } Z0)   -- δ(q[;], }, ;): emparejar ;, desapilar y leer }
+(q[}], [$], } Z0)   -- δ(q[}], ε, Sentencias): Sentencias → ε
+(q[$], [], Z0)   -- δ(q[}], $, }): emparejar }, desapilar y leer $
+(qf, [], Z0)   -- δ(q[$], ε, Z0): ACEPTA

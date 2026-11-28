@@ -1,0 +1,17 @@
+Error semántico [línea 7, columna 9]: redeclaración de 'a' (ya declarada en la línea 3)
+Error semántico [línea 8, columna 5]: variable 'z' usada sin declarar
+Error semántico [línea 9, columna 5]: asignación a 'a': tipos incompatibles, no se puede asignar float a int
+Error semántico [línea 10, columna 11]: '%' solo se aplica a enteros, no a int y float
+Error semántico [línea 11, columna 13]: operandos inválidos para '+': bool y int (se requieren int, char o float)
+Error semántico [línea 12, columna 12]: división entre cero
+Error semántico [línea 13, columna 11]: no se puede comparar char con bool usando '=='
+Error semántico [línea 14, columna 12]: printf: el formato tiene 2 especificador(es) pero se pasan 1 argumento(s)
+Error semántico [línea 15, columna 12]: printf: '%f' espera float pero el argumento 'a' es int
+Error semántico [línea 16, columna 12]: '%s' no se admite: el subconjunto no tiene tipo cadena
+Error semántico [línea 17, columna 18]: scanf: '%d' lee int pero 'f' es float
+Error semántico [línea 18, columna 11]: scanf: el formato tiene 2 especificador(es) pero se pasan 1 variable(s)
+Error semántico [línea 19, columna 18]: variable 'w' usada sin declarar
+Error semántico [línea 22, columna 5]: main devuelve int; no se puede retornar float
+Advertencia semántico [línea 20, columna 9]: la variable 'sinuso' se declara pero nunca se lee
+
+Resumen: 14 error(es), 1 advertencia(s).

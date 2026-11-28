@@ -1,0 +1,1 @@
+Sin interpretación: el análisis semántico solo se ejecuta si no hay errores léxicos ni sintácticos.

@@ -1,0 +1,53 @@
+  Nº  TIPO               LEXEMA                   LÍNEA  COL
+------------------------------------------------------------
+   1  PREPROCESADOR      #include <stdio.h>           1    1
+   2  PALABRA_RESERVADA  int                          2    1
+   3  PALABRA_RESERVADA  main                         2    5
+   4  DELIMITADOR        (                            2    9
+   5  DELIMITADOR        )                            2   10
+   6  DELIMITADOR        {                            2   12
+   7  PALABRA_RESERVADA  int                          3    5
+   8  IDENTIFICADOR      a                            3    9
+   9  OPERADOR           =                            3   11
+  10  ENTERO             5                            3   13
+  11  PALABRA_RESERVADA  int                          4    5
+  12  IDENTIFICADOR      b                            4    9
+  13  OPERADOR           =                            4   11
+  14  DELIMITADOR        (                            4   13
+  15  IDENTIFICADOR      a                            4   14
+  16  OPERADOR           +                            4   16
+  17  ENTERO             3                            4   18
+  18  DELIMITADOR        ;                            4   19
+  19  PALABRA_RESERVADA  if                           5    5
+  20  DELIMITADOR        (                            5    8
+  21  IDENTIFICADOR      a                            5    9
+  22  OPERADOR           >                            5   11
+  23  IDENTIFICADOR      b                            5   13
+  24  DELIMITADOR        {                            5   15
+  25  PALABRA_RESERVADA  printf                       6    9
+  26  DELIMITADOR        (                            6   15
+  27  CADENA             "mayor\n"                    6   16
+  28  DELIMITADOR        )                            6   25
+  29  DELIMITADOR        ;                            6   26
+  30  DELIMITADOR        }                            7    5
+  31  PALABRA_RESERVADA  while                        8    5
+  32  IDENTIFICADOR      a                            8   11
+  33  OPERADOR           <                            8   13
+  34  ENTERO             10                           8   15
+  35  DELIMITADOR        )                            8   17
+  36  DELIMITADOR        {                            8   19
+  37  IDENTIFICADOR      a                            9    9
+  38  OPERADOR           ++                           9   10
+  39  DELIMITADOR        ;                            9   12
+  40  DELIMITADOR        }                           10    5
+  41  IDENTIFICADOR      b                           11    5
+  42  OPERADOR           =                           11    7
+  43  OPERADOR           *                           11    9
+  44  ENTERO             4                           11   11
+  45  DELIMITADOR        ;                           11   12
+  46  PALABRA_RESERVADA  return                      12    5
+  47  ENTERO             0                           12   12
+  48  DELIMITADOR        ;                           12   13
+  49  DELIMITADOR        }                           13    1
+
+Total de tokens: 49
