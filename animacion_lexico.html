@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Simulación del analizador léxico</title>
+<style>
+:root{
+ --bg:#1a1b26;--bg2:#16161e;--card:#1f2335;--card2:#24283b;--borde:#3b4261;--sel:#283457;
+ --fg:#c0caf5;--dim:#565f89;--dim2:#737aa2;--azul:#7aa2f7;--cian:#7dcfff;--morado:#bb9af7;
+ --verde:#9ece6a;--naranja:#ff9e64;--amarillo:#e0af68;--rojo:#f7768e;--teal:#73daca}
+*{box-sizing:border-box}
+body{font-family:"Segoe UI",Inter,Arial,sans-serif;margin:0;background:var(--bg);color:var(--fg)}
+header{background:var(--bg2);border-bottom:1px solid var(--borde);padding:14px 24px}
+header h1{margin:0;font-size:19px;color:var(--azul)}
+header p{margin:4px 0 0;font-size:13px;color:var(--dim2)}
+main{max-width:1250px;margin:0 auto;padding:16px 24px 40px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+select,button{font:inherit;color:var(--fg);background:var(--card2);border:1px solid var(--borde);border-radius:8px;padding:7px 14px;cursor:pointer}
+button:hover:not(:disabled){border-color:var(--azul);color:var(--azul)}
+button:disabled{opacity:.35;cursor:default}
+button.sig{background:var(--azul);color:var(--bg);border-color:var(--azul);font-weight:700;font-size:16px;padding:9px 26px}
+button.sig:hover:not(:disabled){background:var(--cian);border-color:var(--cian);color:var(--bg)}
+#cont{font-size:14px;color:var(--amarillo);font-family:Consolas,monospace}
+kbd{background:var(--card2);border:1px solid var(--borde);border-radius:4px;padding:0 5px;font-size:11px}
+.card{background:var(--card);border:1px solid var(--borde);border-radius:10px;padding:14px}
+.card h3{margin:0 0 10px;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--dim2)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+pre.src{margin:0;font-family:Consolas,monospace;font-size:15px;line-height:1.55;background:var(--bg2);padding:12px;border-radius:8px;max-height:420px;overflow:auto;white-space:pre}
+.ch{transition:color .5s,background .5s;border-radius:2px}
+.ch.hecho{color:var(--dim)}
+.ch.lee{background:#3d59a1;color:#fff}
+.ch.tok{background:var(--amarillo);color:var(--bg)}
+.ch.com{background:#2f3549;color:var(--dim2);font-style:italic}
+.ch.err{background:var(--rojo);color:var(--bg)}
+.ch.errh{color:var(--rojo);text-decoration:underline wavy var(--rojo)}
+.ch.cursor{box-shadow:inset 2px 0 0 var(--cian)}
+.res{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.lex{font-family:Consolas,monospace;font-size:26px;font-weight:700;color:var(--amarillo);background:var(--bg2);padding:4px 14px;border-radius:8px;min-width:60px;text-align:center}
+.tipo{font-family:Consolas,monospace;font-size:15px;font-weight:700;padding:5px 12px;border-radius:8px;background:var(--sel);color:var(--cian)}
+.tipo.err{background:#4a2530;color:var(--rojo)}
+.tipo.com{background:#2f3549;color:var(--dim2)}
+.patron{font-family:Consolas,monospace;font-size:13px;color:var(--teal);margin-top:10px;background:var(--bg2);padding:8px 12px;border-radius:6px}
+.expl{font-size:14px;line-height:1.6;margin-top:10px}
+.expl b{color:var(--cian)}
+/* AFD */
+.edge{stroke:var(--dim);stroke-width:1.6;fill:none}
+.edge.act{stroke:var(--verde);stroke-width:3}
+.elab{font-family:Consolas,monospace;font-size:12px;fill:var(--dim2);text-anchor:middle}
+.elab.act{fill:var(--verde);font-weight:700}
+.st circle{fill:var(--card2);stroke:var(--borde);stroke-width:1.6;transition:all .3s}
+.st .in{fill:none}
+.st text{font-family:Consolas,monospace;font-size:13px;fill:var(--dim2);text-anchor:middle}
+.st.act circle{fill:var(--sel);stroke:var(--azul);stroke-width:3.5;filter:drop-shadow(0 0 8px #7aa2f7aa)}
+.st.act text{fill:var(--cian);font-weight:700}
+.st.ok circle{stroke:var(--verde);filter:drop-shadow(0 0 8px #9ece6aaa)}
+.st.ok text{fill:var(--verde)}
+.st.mal circle{stroke:var(--rojo);filter:drop-shadow(0 0 8px #f7768eaa)}
+.leyafd{font-size:12px;color:var(--dim2);margin-top:4px}
+table.tt{width:100%;border-collapse:collapse;font-family:Consolas,monospace;font-size:13px}
+table.tt th,table.tt td{padding:4px 8px;border-bottom:1px solid #292e42;text-align:left}
+table.tt th{color:var(--dim2)}
+table.tt tr.nuevo{animation:entra 1s ease-out}
+@keyframes entra{from{background:#3d59a1;opacity:0;transform:translateX(-20px)}to{opacity:1}}
+.ttwrap{max-height:260px;overflow:auto}
+.t-PALABRA_RESERVADA{color:var(--morado)} .t-IDENTIFICADOR{color:var(--fg)} .t-ENTERO,.t-REAL{color:var(--naranja)}
+.t-CADENA,.t-CARACTER{color:var(--verde)} .t-OPERADOR{color:var(--cian)} .t-DELIMITADOR{color:var(--dim2)} .t-PREPROCESADOR{color:var(--rojo)}
+.errl{font-family:Consolas,monospace;font-size:13px;color:var(--rojo);padding:3px 0}
+</style></head><body>
+<header><h1>Analizador léxico · simulación paso a paso</h1>
+<p>Cada clic en <b>Siguiente</b> reconoce un lexema con la regla del lexema más largo, igual que <code>lexer.py</code>.</p></header>
+<main>
+<div class="bar">
+ <label>Programa&nbsp; <select id="prog"></select></label>
+ <button id="reset">⏮ Reiniciar</button>
+ <button id="prev">◀ Anterior</button>
+ <button id="next" class="sig">Siguiente ▶</button>
+ <button id="end">Ir al final ⏭</button>
+ <span id="cont"></span>
+ <span style="font-size:12px;color:var(--dim)">Teclado: <kbd>→</kbd> siguiente · <kbd>←</kbd> anterior</span>
+</div>
+<div class="grid">
+ <div class="card"><h3>Código fuente</h3><pre class="src" id="src"></pre></div>
+ <div>
+  <div class="card"><h3>Lexema reconocido</h3>
+   <div class="res"><span class="lex" id="lex"></span><span class="tipo" id="tipo"></span><span id="pos" style="font-size:13px;color:var(--dim2)"></span></div>
+   <div class="patron" id="patron"></div>
+   <div class="expl" id="expl"></div>
+  </div>
+  <div class="card" style="margin-top:14px"><h3>Autómata finito que lo reconoce</h3>
+   <svg id="afd" width="100%" height="150"></svg>
+   <div class="leyafd" id="leyafd"></div>
+  </div>
+ </div>
+</div>
+<div class="grid" style="margin-top:14px">
+ <div class="card"><h3>Tabla de tokens (tokens.txt)</h3><div class="ttwrap" id="ttwrap"><table class="tt" id="tt"></table></div></div>
+ <div class="card"><h3>Errores léxicos (errores.txt)</h3><div id="errs"></div></div>
+</div>
+</main>
+<script>
+const DATOS={"Ejemplo corto (tokens de todas las clases)": {"src": "#include <stdio.h>\nint main() {\n    // contador\n    int total = 0;\n    float pi = 3.14;\n    if (total <= 10 && pi != 0.0) {\n        printf(\"ok %d\\n\", total);\n    }\n    return 0;\n}\n", "pasos": [{"k": "tok", "ini": 0, "fin": 18, "tipo": "PREPROCESADOR", "lexema": "#include <stdio.h>", "linea": 1, "col": 1}, {"k": "tok", "ini": 19, "fin": 22, "tipo": "PALABRA_RESERVADA", "lexema": "int", "linea": 2, "col": 1}, {"k": "tok", "ini": 23, "fin": 27, "tipo": "PALABRA_RESERVADA", "lexema": "main", "linea": 2, "col": 5}, {"k": "tok", "ini": 27, "fin": 28, "tipo": "DELIMITADOR", "lexema": "(", "linea": 2, "col": 9}, {"k": "tok", "ini": 28, "fin": 29, "tipo": "DELIMITADOR", "lexema": ")", "linea": 2, "col": 10}, {"k": "tok", "ini": 30, "fin": 31, "tipo": "DELIMITADOR", "lexema": "{", "linea": 2, "col": 12}, {"k": "com", "ini": 36, "fin": 47, "texto": "// contador"}, {"k": "tok", "ini": 52, "fin": 55, "tipo": "PALABRA_RESERVADA", "lexema": "int", "linea": 4, "col": 5}, {"k": "tok", "ini": 56, "fin": 61, "tipo": "IDENTIFICADOR", "lexema": "total", "linea": 4, "col": 9}, {"k": "tok", "ini": 62, "fin": 63, "tipo": "OPERADOR", "lexema": "=", "linea": 4, "col": 15}, {"k": "tok", "ini": 64, "fin": 65, "tipo": "ENTERO", "lexema": "0", "linea": 4, "col": 17}, {"k": "tok", "ini": 65, "fin": 66, "tipo": "DELIMITADOR", "lexema": ";", "linea": 4, "col": 18}, {"k": "tok", "ini": 71, "fin": 76, "tipo": "PALABRA_RESERVADA", "lexema": "float", "linea": 5, "col": 5}, {"k": "tok", "ini": 77, "fin": 79, "tipo": "IDENTIFICADOR", "lexema": "pi", "linea": 5, "col": 11}, {"k": "tok", "ini": 80, "fin": 81, "tipo": "OPERADOR", "lexema": "=", "linea": 5, "col": 14}, {"k": "tok", "ini": 82, "fin": 86, "tipo": "REAL", "lexema": "3.14", "linea": 5, "col": 16}, {"k": "tok", "ini": 86, "fin": 87, "tipo": "DELIMITADOR", "lexema": ";", "linea": 5, "col": 20}, {"k": "tok", "ini": 92, "fin": 94, "tipo": "PALABRA_RESERVADA", "lexema": "if", "linea": 6, "col": 5}, {"k": "tok", "ini": 95, "fin": 96, "tipo": "DELIMITADOR", "lexema": "(", "linea": 6, "col": 8}, {"k": "tok", "ini": 96, "fin": 101, "tipo": "IDENTIFICADOR", "lexema": "total", "linea": 6, "col": 9}, {"k": "tok", "ini": 102, "fin": 104, "tipo": "OPERADOR", "lexema": "<=", "linea": 6, "col": 15}, {"k": "tok", "ini": 105, "fin": 107, "tipo": "ENTERO", "lexema": "10", "linea": 6, "col": 18}, {"k": "tok", "ini": 108, "fin": 110, "tipo": "OPERADOR", "lexema": "&&", "linea": 6, "col": 21}, {"k": "tok", "ini": 111, "fin": 113, "tipo": "IDENTIFICADOR", "lexema": "pi", "linea": 6, "col": 24}, {"k": "tok", "ini": 114, "fin": 116, "tipo": "OPERADOR", "lexema": "!=", "linea": 6, "col": 27}, {"k": "tok", "ini": 117, "fin": 120, "tipo": "REAL", "lexema": "0.0", "linea": 6, "col": 30}, {"k": "tok", "ini": 120, "fin": 121, "tipo": "DELIMITADOR", "lexema": ")", "linea": 6, "col": 33}, {"k": "tok", "ini": 122, "fin": 123, "tipo": "DELIMITADOR", "lexema": "{", "linea": 6, "col": 35}, {"k": "tok", "ini": 132, "fin": 138, "tipo": "PALABRA_RESERVADA", "lexema": "printf", "linea": 7, "col": 9}, {"k": "tok", "ini": 138, "fin": 139, "tipo": "DELIMITADOR", "lexema": "(", "linea": 7, "col": 15}, {"k": "tok", "ini": 139, "fin": 148, "tipo": "CADENA", "lexema": "\"ok %d\\n\"", "linea": 7, "col": 16}, {"k": "tok", "ini": 148, "fin": 149, "tipo": "DELIMITADOR", "lexema": ",", "linea": 7, "col": 25}, {"k": "tok", "ini": 150, "fin": 155, "tipo": "IDENTIFICADOR", "lexema": "total", "linea": 7, "col": 27}, {"k": "tok", "ini": 155, "fin": 156, "tipo": "DELIMITADOR", "lexema": ")", "linea": 7, "col": 32}, {"k": "tok", "ini": 156, "fin": 157, "tipo": "DELIMITADOR", "lexema": ";", "linea": 7, "col": 33}, {"k": "tok", "ini": 162, "fin": 163, "tipo": "DELIMITADOR", "lexema": "}", "linea": 8, "col": 5}, {"k": "tok", "ini": 168, "fin": 174, "tipo": "PALABRA_RESERVADA", "lexema": "return", "linea": 9, "col": 5}, {"k": "tok", "ini": 175, "fin": 176, "tipo": "ENTERO", "lexema": "0", "linea": 9, "col": 12}, {"k": "tok", "ini": 176, "fin": 177, "tipo": "DELIMITADOR", "lexema": ";", "linea": 9, "col": 13}, {"k": "tok", "ini": 178, "fin": 179, "tipo": "DELIMITADOR", "lexema": "}", "linea": 10, "col": 1}, {"k": "eof", "ini": 180, "fin": 180}]}, "error_lexico.c - cinco errores lexicos": {"src": "#include <stdio.h>\nint main() {\n    int a = 12ab;\n    int b = 3 @ 4;\n    char c = 'xy';\n    printf(\"hola);\n    if (a | b) { a = 1; }\n    return 0;\n}\n", "pasos": [{"k": "tok", "ini": 0, "fin": 18, "tipo": "PREPROCESADOR", "lexema": "#include <stdio.h>", "linea": 1, "col": 1}, {"k": "tok", "ini": 19, "fin": 22, "tipo": "PALABRA_RESERVADA", "lexema": "int", "linea": 2, "col": 1}, {"k": "tok", "ini": 23, "fin": 27, "tipo": "PALABRA_RESERVADA", "lexema": "main", "linea": 2, "col": 5}, {"k": "tok", "ini": 27, "fin": 28, "tipo": "DELIMITADOR", "lexema": "(", "linea": 2, "col": 9}, {"k": "tok", "ini": 28, "fin": 29, "tipo": "DELIMITADOR", "lexema": ")", "linea": 2, "col": 10}, {"k": "tok", "ini": 30, "fin": 31, "tipo": "DELIMITADOR", "lexema": "{", "linea": 2, "col": 12}, {"k": "tok", "ini": 36, "fin": 39, "tipo": "PALABRA_RESERVADA", "lexema": "int", "linea": 3, "col": 5}, {"k": "tok", "ini": 40, "fin": 41, "tipo": "IDENTIFICADOR", "lexema": "a", "linea": 3, "col": 9}, {"k": "tok", "ini": 42, "fin": 43, "tipo": "OPERADOR", "lexema": "=", "linea": 3, "col": 11}, {"k": "err", "ini": 44, "fin": 48, "texto": "12ab", "msg": "número mal formado '12ab'", "linea": 3, "col": 13}, {"k": "tok", "ini": 48, "fin": 49, "tipo": "DELIMITADOR", "lexema": ";", "linea": 3, "col": 17}, {"k": "tok", "ini": 54, "fin": 57, "tipo": "PALABRA_RESERVADA", "lexema": "int", "linea": 4, "col": 5}, {"k": "tok", "ini": 58, "fin": 59, "tipo": "IDENTIFICADOR", "lexema": "b", "linea": 4, "col": 9}, {"k": "tok", "ini": 60, "fin": 61, "tipo": "OPERADOR", "lexema": "=", "linea": 4, "col": 11}, {"k": "tok", "ini": 62, "fin": 63, "tipo": "ENTERO", "lexema": "3", "linea": 4, "col": 13}, {"k": "err", "ini": 64, "fin": 65, "texto": "@", "msg": "carácter no reconocido '@'", "linea": 4, "col": 15}, {"k": "tok", "ini": 66, "fin": 67, "tipo": "ENTERO", "lexema": "4", "linea": 4, "col": 17}, {"k": "tok", "ini": 67, "fin": 68, "tipo": "DELIMITADOR", "lexema": ";", "linea": 4, "col": 18}, {"k": "tok", "ini": 73, "fin": 77, "tipo": "PALABRA_RESERVADA", "lexema": "char", "linea": 5, "col": 5}, {"k": "tok", "ini": 78, "fin": 79, "tipo": "IDENTIFICADOR", "lexema": "c", "linea": 5, "col": 10}, {"k": "tok", "ini": 80, "fin": 81, "tipo": "OPERADOR", "lexema": "=", "linea": 5, "col": 12}, {"k": "err", "ini": 82, "fin": 86, "texto": "'xy'", "msg": "literal de carácter mal formado ''xy''", "linea": 5, "col": 14}, {"k": "tok", "ini": 86, "fin": 87, "tipo": "DELIMITADOR", "lexema": ";", "linea": 5, "col": 18}, {"k": "tok", "ini": 92, "fin": 98, "tipo": "PALABRA_RESERVADA", "lexema": "printf", "linea": 6, "col": 5}, {"k": "tok", "ini": 98, "fin": 99, "tipo": "DELIMITADOR", "lexema": "(", "linea": 6, "col": 11}, {"k": "err", "ini": 99, "fin": 106, "texto": "\"hola);", "msg": "cadena sin cerrar (falta '\"' antes del fin de línea)", "linea": 6, "col": 12}, {"k": "tok", "ini": 111, "fin": 113, "tipo": "PALABRA_RESERVADA", "lexema": "if", "linea": 7, "col": 5}, {"k": "tok", "ini": 114, "fin": 115, "tipo": "DELIMITADOR", "lexema": "(", "linea": 7, "col": 8}, {"k": "tok", "ini": 115, "fin": 116, "tipo": "IDENTIFICADOR", "lexema": "a", "linea": 7, "col": 9}, {"k": "err", "ini": 117, "fin": 118, "texto": "|", "msg": "'|' solitario no es válido (¿quiso escribir '||'?)", "linea": 7, "col": 11}, {"k": "tok", "ini": 119, "fin": 120, "tipo": "IDENTIFICADOR", "lexema": "b", "linea": 7, "col": 13}, {"k": "tok", "ini": 120, "fin": 121, "tipo": "DELIMITADOR", "lexema": ")", "linea": 7, "col": 14}, {"k": "tok", "ini": 122, "fin": 123, "tipo": "DELIMITADOR", "lexema": "{", "linea": 7, "col": 16}, {"k": "tok", "ini": 124, "fin": 125, "tipo": "IDENTIFICADOR", "lexema": "a", "linea": 7, "col": 18}, {"k": "tok", "ini": 126, "fin": 127, "tipo": "OPERADOR", "lexema": "=", "linea": 7, "col": 20}, {"k": "tok", "ini": 128, "fin": 129, "tipo": "ENTERO", "lexema": "1", "linea": 7, "col": 22}, {"k": "tok", "ini": 129, "fin": 130, "tipo": "DELIMITADOR", "lexema": ";", "linea": 7, "col": 23}, {"k": "tok", "ini": 131, "fin": 132, "tipo": "DELIMITADOR", "lexema": "}", "linea": 7, "col": 25}, {"k": "tok", "ini": 137, "fin": 143, "tipo": "PALABRA_RESERVADA", "lexema": "return", "linea": 8, "col": 5}, {"k": "tok", "ini": 144, "fin": 145, "tipo": "ENTERO", "lexema": "0", "linea": 8, "col": 12}, {"k": "tok", "ini": 145, "fin": 146, "tipo": "DELIMITADOR", "lexema": ";", "linea": 8, "col": 13}, {"k": "tok", "ini": 147, "fin": 148, "tipo": "DELIMITADOR", "lexema": "}", "linea": 9, "col": 1}, {"k": "eof", "ini": 149, "fin": 149}]}, "entrada.c - programa completo": {"src": "#include <stdio.h>\n\n/* Programa de prueba valido: promedio y conteo */\nint main() {\n    int n, i;\n    float suma = 0.0, promedio;\n    char opcion = 'a';\n    bool par;\n\n    printf(\"Cuantos numeros? \");\n    scanf(\"%d\", &n);\n\n    for (i = 0; i < n; i++) {\n        float x;\n        printf(\"Numero %d: \", i + 1);\n        scanf(\"%f\", &x);\n        suma += x;\n    }\n\n    if (n > 0 && suma >= 0.0) {\n        promedio = suma / n;\n        printf(\"Promedio = %f\\n\", promedio);\n    } else {\n        printf(\"Sin datos\\n\");\n    }\n\n    par = (n % 2) == 0;\n    while (n > 0 && !par) {\n        n -= 1;\n        par = !par;\n    }\n    printf(\"n = %d, opcion = %c\\n\", n, opcion);\n    return 0;\n}\n", "pasos": [{"k": "tok", "ini": 0, "fin": 18, "tipo": "PREPROCESADOR", "lexema": "#include <stdio.h>", "linea": 1, "col": 1}, {"k": "com", "ini": 20, "fin": 70, "texto": "/* Programa de prueba valido: promedio y conteo */"}, {"k": "tok", "ini": 71, "fin": 74, "tipo": "PALABRA_RESERVADA", "lexema": "int", "linea": 4, "col": 1}, {"k": "tok", "ini": 75, "fin": 79, "tipo": "PALABRA_RESERVADA", "lexema": "main", "linea": 4, "col": 5}, {"k": "tok", "ini": 79, "fin": 80, "tipo": "DELIMITADOR", "lexema": "(", "linea": 4, "col": 9}, {"k": "tok", "ini": 80, "fin": 81, "tipo": "DELIMITADOR", "lexema": ")", "linea": 4, "col": 10}, {"k": "tok", "ini": 82, "fin": 83, "tipo": "DELIMITADOR", "lexema": "{", "linea": 4, "col": 12}, {"k": "tok", "ini": 88, "fin": 91, "tipo": "PALABRA_RESERVADA", "lexema": "int", "linea": 5, "col": 5}, {"k": "tok", "ini": 92, "fin": 93, "tipo": "IDENTIFICADOR", "lexema": "n", "linea": 5, "col": 9}, {"k": "tok", "ini": 93, "fin": 94, "tipo": "DELIMITADOR", "lexema": ",", "linea": 5, "col": 10}, {"k": "tok", "ini": 95, "fin": 96, "tipo": "IDENTIFICADOR", "lexema": "i", "linea": 5, "col": 12}, {"k": "tok", "ini": 96, "fin": 97, "tipo": "DELIMITADOR", "lexema": ";", "linea": 5, "col": 13}, {"k": "tok", "ini": 102, "fin": 107, "tipo": "PALABRA_RESERVADA", "lexema": "float", "linea": 6, "col": 5}, {"k": "tok", "ini": 108, "fin": 112, "tipo": "IDENTIFICADOR", "lexema": "suma", "linea": 6, "col": 11}, {"k": "tok", "ini": 113, "fin": 114, "tipo": "OPERADOR", "lexema": "=", "linea": 6, "col": 16}, {"k": "tok", "ini": 115, "fin": 118, "tipo": "REAL", "lexema": "0.0", "linea": 6, "col": 18}, {"k": "tok", "ini": 118, "fin": 119, "tipo": "DELIMITADOR", "lexema": ",", "linea": 6, "col": 21}, {"k": "tok", "ini": 120, "fin": 128, "tipo": "IDENTIFICADOR", "lexema": "promedio", "linea": 6, "col": 23}, {"k": "tok", "ini": 128, "fin": 129, "tipo": "DELIMITADOR", "lexema": ";", "linea": 6, "col": 31}, {"k": "tok", "ini": 134, "fin": 138, "tipo": "PALABRA_RESERVADA", "lexema": "char", "linea": 7, "col": 5}, {"k": "tok", "ini": 139, "fin": 145, "tipo": "IDENTIFICADOR", "lexema": "opcion", "linea": 7, "col": 10}, {"k": "tok", "ini": 146, "fin": 147, "tipo": "OPERADOR", "lexema": "=", "linea": 7, "col": 17}, {"k": "tok", "ini": 148, "fin": 151, "tipo": "CARACTER", "lexema": "'a'", "linea": 7, "col": 19}, {"k": "tok", "ini": 151, "fin": 152, "tipo": "DELIMITADOR", "lexema": ";", "linea": 7, "col": 22}, {"k": "tok", "ini": 157, "fin": 161, "tipo": "PALABRA_RESERVADA", "lexema": "bool", "linea": 8, "col": 5}, {"k": "tok", "ini": 162, "fin": 165, "tipo": "IDENTIFICADOR", "lexema": "par", "linea": 8, "col": 10}, {"k": "tok", "ini": 165, "fin": 166, "tipo": "DELIMITADOR", "lexema": ";", "linea": 8, "col": 13}, {"k": "tok", "ini": 172, "fin": 178, "tipo": "PALABRA_RESERVADA", "lexema": "printf", "linea": 10, "col": 5}, {"k": "tok", "ini": 178, "fin": 179, "tipo": "DELIMITADOR", "lexema": "(", "linea": 10, "col": 11}, {"k": "tok", "ini": 179, "fin": 198, "tipo": "CADENA", "lexema": "\"Cuantos numeros? \"", "linea": 10, "col": 12}, {"k": "tok", "ini": 198, "fin": 199, "tipo": "DELIMITADOR", "lexema": ")", "linea": 10, "col": 31}, {"k": "tok", "ini": 199, "fin": 200, "tipo": "DELIMITADOR", "lexema": ";", "linea": 10, "col": 32}, {"k": "tok", "ini": 205, "fin": 210, "tipo": "PALABRA_RESERVADA", "lexema": "scanf", "linea": 11, "col": 5}, {"k": "tok", "ini": 210, "fin": 211, "tipo": "DELIMITADOR", "lexema": "(", "linea": 11, "col": 10}, {"k": "tok", "ini": 211, "fin": 215, "tipo": "CADENA", "lexema": "\"%d\"", "linea": 11, "col": 11}, {"k": "tok", "ini": 215, "fin": 216, "tipo": "DELIMITADOR", "lexema": ",", "linea": 11, "col": 15}, {"k": "tok", "ini": 217, "fin": 218, "tipo": "OPERADOR", "lexema": "&", "linea": 11, "col": 17}, {"k": "tok", "ini": 218, "fin": 219, "tipo": "IDENTIFICADOR", "lexema": "n", "linea": 11, "col": 18}, {"k": "tok", "ini": 219, "fin": 220, "tipo": "DELIMITADOR", "lexema": ")", "linea": 11, "col": 19}, {"k": "tok", "ini": 220, "fin": 221, "tipo": "DELIMITADOR", "lexema": ";", "linea": 11, "col": 20}, {"k": "tok", "ini": 227, "fin": 230, "tipo": "PALABRA_RESERVADA", "lexema": "for", "linea": 13, "col": 5}, {"k": "tok", "ini": 231, "fin": 232, "tipo": "DELIMITADOR", "lexema": "(", "linea": 13, "col": 9}, {"k": "tok", "ini": 232, "fin": 233, "tipo": "IDENTIFICADOR", "lexema": "i", "linea": 13, "col": 10}, {"k": "tok", "ini": 234, "fin": 235, "tipo": "OPERADOR", "lexema": "=", "linea": 13, "col": 12}, {"k": "tok", "ini": 236, "fin": 237, "tipo": "ENTERO", "lexema": "0", "linea": 13, "col": 14}, {"k": "tok", "ini": 237, "fin": 238, "tipo": "DELIMITADOR", "lexema": ";", "linea": 13, "col": 15}, {"k": "tok", "ini": 239, "fin": 240, "tipo": "IDENTIFICADOR", "lexema": "i", "linea": 13, "col": 17}, {"k": "tok", "ini": 241, "fin": 242, "tipo": "OPERADOR", "lexema": "<", "linea": 13, "col": 19}, {"k": "tok", "ini": 243, "fin": 244, "tipo": "IDENTIFICADOR", "lexema": "n", "linea": 13, "col": 21}, {"k": "tok", "ini": 244, "fin": 245, "tipo": "DELIMITADOR", "lexema": ";", "linea": 13, "col": 22}, {"k": "tok", "ini": 246, "fin": 247, "tipo": "IDENTIFICADOR", "lexema": "i", "linea": 13, "col": 24}, {"k": "tok", "ini": 247, "fin": 249, "tipo": "OPERADOR", "lexema": "++", "linea": 13, "col": 25}, {"k": "tok", "ini": 249, "fin": 250, "tipo": "DELIMITADOR", "lexema": ")", "linea": 13, "col": 27}, {"k": "tok", "ini": 251, "fin": 252, "tipo": "DELIMITADOR", "lexema": "{", "linea": 13, "col": 29}, {"k": "tok", "ini": 261, "fin": 266, "tipo": "PALABRA_RESERVADA", "lexema": "float", "linea": 14, "col": 9}, {"k": "tok", "ini": 267, "fin": 268, "tipo": "IDENTIFICADOR", "lexema": "x", "linea": 14, "col": 15}, {"k": "tok", "ini": 268, "fin": 269, "tipo": "DELIMITADOR", "lexema": ";", "linea": 14, "col": 16}, {"k": "tok", "ini": 278, "fin": 284, "tipo": "PALABRA_RESERVADA", "lexema": "printf", "linea": 15, "col": 9}, {"k": "tok", "ini": 284, "fin": 285, "tipo": "DELIMITADOR", "lexema": "(", "linea": 15, "col": 15}, {"k": "tok", "ini": 285, "fin": 298, "tipo": "CADENA", "lexema": "\"Numero %d: \"", "linea": 15, "col": 16}, {"k": "tok", "ini": 298, "fin": 299, "tipo": "DELIMITADOR", "lexema": ",", "linea": 15, "col": 29}, {"k": "tok", "ini": 300, "fin": 301, "tipo": "IDENTIFICADOR", "lexema": "i", "linea": 15, "col": 31}, {"k": "tok", "ini": 302, "fin": 303, "tipo": "OPERADOR", "lexema": "+", "linea": 15, "col": 33}, {"k": "tok", "ini": 304, "fin": 305, "tipo": "ENTERO", "lexema": "1", "linea": 15, "col": 35}, {"k": "tok", "ini": 305, "fin": 306, "tipo": "DELIMITADOR", "lexema": ")", "linea": 15, "col": 36}, {"k": "tok", "ini": 306, "fin": 307, "tipo": "DELIMITADOR", "lexema": ";", "linea": 15, "col": 37}, {"k": "tok", "ini": 316, "fin": 321, "tipo": "PALABRA_RESERVADA", "lexema": "scanf", "linea": 16, "col": 9}, {"k": "tok", "ini": 321, "fin": 322, "tipo": "DELIMITADOR", "lexema": "(", "linea": 16, "col": 14}, {"k": "tok", "ini": 322, "fin": 326, "tipo": "CADENA", "lexema": "\"%f\"", "linea": 16, "col": 15}, {"k": "tok", "ini": 326, "fin": 327, "tipo": "DELIMITADOR", "lexema": ",", "linea": 16, "col": 19}, {"k": "tok", "ini": 328, "fin": 329, "tipo": "OPERADOR", "lexema": "&", "linea": 16, "col": 21}, {"k": "tok", "ini": 329, "fin": 330, "tipo": "IDENTIFICADOR", "lexema": "x", "linea": 16, "col": 22}, {"k": "tok", "ini": 330, "fin": 331, "tipo": "DELIMITADOR", "lexema": ")", "linea": 16, "col": 23}, {"k": "tok", "ini": 331, "fin": 332, "tipo": "DELIMITADOR", "lexema": ";", "linea": 16, "col": 24}, {"k": "tok", "ini": 341, "fin": 345, "tipo": "IDENTIFICADOR", "lexema": "suma", "linea": 17, "col": 9}, {"k": "tok", "ini": 346, "fin": 348, "tipo": "OPERADOR", "lexema": "+=", "linea": 17, "col": 14}, {"k": "tok", "ini": 349, "fin": 350, "tipo": "IDENTIFICADOR", "lexema": "x", "linea": 17, "col": 17}, {"k": "tok", "ini": 350, "fin": 351, "tipo": "DELIMITADOR", "lexema": ";", "linea": 17, "col": 18}, {"k": "tok", "ini": 356, "fin": 357, "tipo": "DELIMITADOR", "lexema": "}", "linea": 18, "col": 5}, {"k": "tok", "ini": 363, "fin": 365, "tipo": "PALABRA_RESERVADA", "lexema": "if", "linea": 20, "col": 5}, {"k": "tok", "ini": 366, "fin": 367, "tipo": "DELIMITADOR", "lexema": "(", "linea": 20, "col": 8}, {"k": "tok", "ini": 367, "fin": 368, "tipo": "IDENTIFICADOR", "lexema": "n", "linea": 20, "col": 9}, {"k": "tok", "ini": 369, "fin": 370, "tipo": "OPERADOR", "lexema": ">", "linea": 20, "col": 11}, {"k": "tok", "ini": 371, "fin": 372, "tipo": "ENTERO", "lexema": "0", "linea": 20, "col": 13}, {"k": "tok", "ini": 373, "fin": 375, "tipo": "OPERADOR", "lexema": "&&", "linea": 20, "col": 15}, {"k": "tok", "ini": 376, "fin": 380, "tipo": "IDENTIFICADOR", "lexema": "suma", "linea": 20, "col": 18}, {"k": "tok", "ini": 381, "fin": 383, "tipo": "OPERADOR", "lexema": ">=", "linea": 20, "col": 23}, {"k": "tok", "ini": 384, "fin": 387, "tipo": "REAL", "lexema": "0.0", "linea": 20, "col": 26}, {"k": "tok", "ini": 387, "fin": 388, "tipo": "DELIMITADOR", "lexema": ")", "linea": 20, "col": 29}, {"k": "tok", "ini": 389, "fin": 390, "tipo": "DELIMITADOR", "lexema": "{", "linea": 20, "col": 31}, {"k": "tok", "ini": 399, "fin": 407, "tipo": "IDENTIFICADOR", "lexema": "promedio", "linea": 21, "col": 9}, {"k": "tok", "ini": 408, "fin": 409, "tipo": "OPERADOR", "lexema": "=", "linea": 21, "col": 18}, {"k": "tok", "ini": 410, "fin": 414, "tipo": "IDENTIFICADOR", "lexema": "suma", "linea": 21, "col": 20}, {"k": "tok", "ini": 415, "fin": 416, "tipo": "OPERADOR", "lexema": "/", "linea": 21, "col": 25}, {"k": "tok", "ini": 417, "fin": 418, "tipo": "IDENTIFICADOR", "lexema": "n", "linea": 21, "col": 27}, {"k": "tok", "ini": 418, "fin": 419, "tipo": "DELIMITADOR", "lexema": ";", "linea": 21, "col": 28}, {"k": "tok", "ini": 428, "fin": 434, "tipo": "PALABRA_RESERVADA", "lexema": "printf", "linea": 22, "col": 9}, {"k": "tok", "ini": 434, "fin": 435, "tipo": "DELIMITADOR", "lexema": "(", "linea": 22, "col": 15}, {"k": "tok", "ini": 435, "fin": 452, "tipo": "CADENA", "lexema": "\"Promedio = %f\\n\"", "linea": 22, "col": 16}, {"k": "tok", "ini": 452, "fin": 453, "tipo": "DELIMITADOR", "lexema": ",", "linea": 22, "col": 33}, {"k": "tok", "ini": 454, "fin": 462, "tipo": "IDENTIFICADOR", "lexema": "promedio", "linea": 22, "col": 35}, {"k": "tok", "ini": 462, "fin": 463, "tipo": "DELIMITADOR", "lexema": ")", "linea": 22, "col": 43}, {"k": "tok", "ini": 463, "fin": 464, "tipo": "DELIMITADOR", "lexema": ";", "linea": 22, "col": 44}, {"k": "tok", "ini": 469, "fin": 470, "tipo": "DELIMITADOR", "lexema": "}", "linea": 23, "col": 5}, {"k": "tok", "ini": 471, "fin": 475, "tipo": "PALABRA_RESERVADA", "lexema": "else", "linea": 23, "col": 7}, {"k": "tok", "ini": 476, "fin": 477, "tipo": "DELIMITADOR", "lexema": "{", "linea": 23, "col": 12}, {"k": "tok", "ini": 486, "fin": 492, "tipo": "PALABRA_RESERVADA", "lexema": "printf", "linea": 24, "col": 9}, {"k": "tok", "ini": 492, "fin": 493, "tipo": "DELIMITADOR", "lexema": "(", "linea": 24, "col": 15}, {"k": "tok", "ini": 493, "fin": 506, "tipo": "CADENA", "lexema": "\"Sin datos\\n\"", "linea": 24, "col": 16}, {"k": "tok", "ini": 506, "fin": 507, "tipo": "DELIMITADOR", "lexema": ")", "linea": 24, "col": 29}, {"k": "tok", "ini": 507, "fin": 508, "tipo": "DELIMITADOR", "lexema": ";", "linea": 24, "col": 30}, {"k": "tok", "ini": 513, "fin": 514, "tipo": "DELIMITADOR", "lexema": "}", "linea": 25, "col": 5}, {"k": "tok", "ini": 520, "fin": 523, "tipo": "IDENTIFICADOR", "lexema": "par", "linea": 27, "col": 5}, {"k": "tok", "ini": 524, "fin": 525, "tipo": "OPERADOR", "lexema": "=", "linea": 27, "col": 9}, {"k": "tok", "ini": 526, "fin": 527, "tipo": "DELIMITADOR", "lexema": "(", "linea": 27, "col": 11}, {"k": "tok", "ini": 527, "fin": 528, "tipo": "IDENTIFICADOR", "lexema": "n", "linea": 27, "col": 12}, {"k": "tok", "ini": 529, "fin": 530, "tipo": "OPERADOR", "lexema": "%", "linea": 27, "col": 14}, {"k": "tok", "ini": 531, "fin": 532, "tipo": "ENTERO", "lexema": "2", "linea": 27, "col": 16}, {"k": "tok", "ini": 532, "fin": 533, "tipo": "DELIMITADOR", "lexema": ")", "linea": 27, "col": 17}, {"k": "tok", "ini": 534, "fin": 536, "tipo": "OPERADOR", "lexema": "==", "linea": 27, "col": 19}, {"k": "tok", "ini": 537, "fin": 538, "tipo": "ENTERO", "lexema": "0", "linea": 27, "col": 22}, {"k": "tok", "ini": 538, "fin": 539, "tipo": "DELIMITADOR", "lexema": ";", "linea": 27, "col": 23}, {"k": "tok", "ini": 544, "fin": 549, "tipo": "PALABRA_RESERVADA", "lexema": "while", "linea": 28, "col": 5}, {"k": "tok", "ini": 550, "fin": 551, "tipo": "DELIMITADOR", "lexema": "(", "linea": 28, "col": 11}, {"k": "tok", "ini": 551, "fin": 552, "tipo": "IDENTIFICADOR", "lexema": "n", "linea": 28, "col": 12}, {"k": "tok", "ini": 553, "fin": 554, "tipo": "OPERADOR", "lexema": ">", "linea": 28, "col": 14}, {"k": "tok", "ini": 555, "fin": 556, "tipo": "ENTERO", "lexema": "0", "linea": 28, "col": 16}, {"k": "tok", "ini": 557, "fin": 559, "tipo": "OPERADOR", "lexema": "&&", "linea": 28, "col": 18}, {"k": "tok", "ini": 560, "fin": 561, "tipo": "OPERADOR", "lexema": "!", "linea": 28, "col": 21}, {"k": "tok", "ini": 561, "fin": 564, "tipo": "IDENTIFICADOR", "lexema": "par", "linea": 28, "col": 22}, {"k": "tok", "ini": 564, "fin": 565, "tipo": "DELIMITADOR", "lexema": ")", "linea": 28, "col": 25}, {"k": "tok", "ini": 566, "fin": 567, "tipo": "DELIMITADOR", "lexema": "{", "linea": 28, "col": 27}, {"k": "tok", "ini": 576, "fin": 577, "tipo": "IDENTIFICADOR", "lexema": "n", "linea": 29, "col": 9}, {"k": "tok", "ini": 578, "fin": 580, "tipo": "OPERADOR", "lexema": "-=", "linea": 29, "col": 11}, {"k": "tok", "ini": 581, "fin": 582, "tipo": "ENTERO", "lexema": "1", "linea": 29, "col": 14}, {"k": "tok", "ini": 582, "fin": 583, "tipo": "DELIMITADOR", "lexema": ";", "linea": 29, "col": 15}, {"k": "tok", "ini": 592, "fin": 595, "tipo": "IDENTIFICADOR", "lexema": "par", "linea": 30, "col": 9}, {"k": "tok", "ini": 596, "fin": 597, "tipo": "OPERADOR", "lexema": "=", "linea": 30, "col": 13}, {"k": "tok", "ini": 598, "fin": 599, "tipo": "OPERADOR", "lexema": "!", "linea": 30, "col": 15}, {"k": "tok", "ini": 599, "fin": 602, "tipo": "IDENTIFICADOR", "lexema": "par", "linea": 30, "col": 16}, {"k": "tok", "ini": 602, "fin": 603, "tipo": "DELIMITADOR", "lexema": ";", "linea": 30, "col": 19}, {"k": "tok", "ini": 608, "fin": 609, "tipo": "DELIMITADOR", "lexema": "}", "linea": 31, "col": 5}, {"k": "tok", "ini": 614, "fin": 620, "tipo": "PALABRA_RESERVADA", "lexema": "printf", "linea": 32, "col": 5}, {"k": "tok", "ini": 620, "fin": 621, "tipo": "DELIMITADOR", "lexema": "(", "linea": 32, "col": 11}, {"k": "tok", "ini": 621, "fin": 644, "tipo": "CADENA", "lexema": "\"n = %d, opcion = %c\\n\"", "linea": 32, "col": 12}, {"k": "tok", "ini": 644, "fin": 645, "tipo": "DELIMITADOR", "lexema": ",", "linea": 32, "col": 35}, {"k": "tok", "ini": 646, "fin": 647, "tipo": "IDENTIFICADOR", "lexema": "n", "linea": 32, "col": 37}, {"k": "tok", "ini": 647, "fin": 648, "tipo": "DELIMITADOR", "lexema": ",", "linea": 32, "col": 38}, {"k": "tok", "ini": 649, "fin": 655, "tipo": "IDENTIFICADOR", "lexema": "opcion", "linea": 32, "col": 40}, {"k": "tok", "ini": 655, "fin": 656, "tipo": "DELIMITADOR", "lexema": ")", "linea": 32, "col": 46}, {"k": "tok", "ini": 656, "fin": 657, "tipo": "DELIMITADOR", "lexema": ";", "linea": 32, "col": 47}, {"k": "tok", "ini": 662, "fin": 668, "tipo": "PALABRA_RESERVADA", "lexema": "return", "linea": 33, "col": 5}, {"k": "tok", "ini": 669, "fin": 670, "tipo": "ENTERO", "lexema": "0", "linea": 33, "col": 12}, {"k": "tok", "ini": 670, "fin": 671, "tipo": "DELIMITADOR", "lexema": ";", "linea": 33, "col": 13}, {"k": "tok", "ini": 672, "fin": 673, "tipo": "DELIMITADOR", "lexema": "}", "linea": 34, "col": 1}, {"k": "eof", "ini": 674, "fin": 674}]}};
+const NS="http://www.w3.org/2000/svg";
+const PATRON={
+ PALABRA_RESERVADA:"[A-Za-z_][A-Za-z0-9_]*  y el lexema está en la lista de palabras reservadas",
+ IDENTIFICADOR:"[A-Za-z_][A-Za-z0-9_]*  (no es palabra reservada)",
+ ENTERO:"[0-9]+", REAL:"[0-9]+ . [0-9]+",
+ CARACTER:"' ( \\. | [^\\'\\n] ) '", CADENA:"\" ( \\. | [^\\\"\\n] )* \"",
+ OPERADOR:"<= >= == != && || ++ -- += -= *= /= %=  |  + - * / % = < > ! &",
+ DELIMITADOR:"( ) { } ; ,", PREPROCESADOR:"#include <archivo>  |  #include \"archivo\""};
+let D,P,i=0,timers=[];
+const $=id=>document.getElementById(id);
+function el(t,a,x){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(x!=null)e.textContent=x;return e}
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+
+/* ---------- AFD de cada clase: estados, aristas y recorrido por caracter ---------- */
+function afdDe(p){
+ const L=p.lexema||p.texto||"";
+ if(p.k==="tok"&&(p.tipo==="IDENTIFICADOR"||p.tipo==="PALABRA_RESERVADA"))
+  return {n:2,fin:[1],ar:[[0,1,"letra, _"],[1,1,"letra, dígito, _"]],camino:[...L].map((c,k)=>k===0?[0,1]:[1,1]),
+   ley:p.tipo==="PALABRA_RESERVADA"?"Al aceptar se busca el lexema en la lista de reservadas: está, así que es PALABRA_RESERVADA.":"Al aceptar se busca en la lista de reservadas: no está, así que es IDENTIFICADOR."};
+ if(p.k==="tok"&&(p.tipo==="ENTERO"||p.tipo==="REAL")){
+  let s=0;const cam=[...L].map(c=>{const a=s;s=c==="."?2:(s===0?1:s===2?3:s);return [a,s]});
+  return {n:4,fin:[1,3],ar:[[0,1,"dígito"],[1,1,"dígito"],[1,2,"."],[2,3,"dígito"],[3,3,"dígito"]],camino:cam,
+   ley:p.tipo==="REAL"?"Termina en q3 (acepta REAL): hubo dígitos, un punto y más dígitos.":"Termina en q1 (acepta ENTERO): solo dígitos."};}
+ if(p.k==="tok"&&p.tipo==="CADENA")
+  return {n:3,fin:[2],ar:[[0,1,"\""],[1,1,"otro carácter"],[1,2,"\""]],camino:[...L].map((c,k)=>k===0?[0,1]:k===L.length-1?[1,2]:[1,1]),ley:"Todo lo que va entre comillas es una sola CADENA."};
+ if(p.k==="tok"&&p.tipo==="CARACTER")
+  return {n:4,fin:[3],ar:[[0,1,"'"],[1,2,"carácter"],[2,3,"'"]],camino:L.length===3?[[0,1],[1,2],[2,3]]:[[0,1],[1,2],[1,2],[2,3]],ley:"Un solo carácter (o una secuencia de escape como \\n) entre comillas simples."};
+ if(p.k==="tok"&&p.tipo==="PREPROCESADOR")
+  return {n:2,fin:[1],ar:[[0,1,"#include <…>"]],camino:[...L].map((c,k)=>k===L.length-1?[0,1]:[0,0]),ley:"Se lee la línea completa y se compara con el patrón de #include."};
+ if(p.k==="tok"){
+  const ar=[...L].map((c,k)=>[k,k+1,c]);
+  return {n:L.length+1,fin:[L.length],ar,camino:[...L].map((c,k)=>[k,k+1]),
+   ley:L.length===2?`Lexema más largo: se prueba primero el operador de 2 caracteres «${L}» antes que «${L[0]}» solo.`:"Símbolo de un solo carácter."};}
+ if(p.k==="err"){
+  const L2=p.texto;
+  return {n:2,fin:[1],ar:[[0,1,"?"]],camino:[...L2].map(()=>[0,0]),mal:true,ley:"Ningún patrón acepta este lexema: se reporta el error, se descarta y el escaneo continúa."};}
+ return null;
+}
+function dibujarAFD(a,paso){
+ const svg=$("afd");svg.innerHTML="";
+ if(!a){$("leyafd").textContent="";return}
+ const W=svg.clientWidth||560,n=a.n,dx=Math.min(130,(W-80)/Math.max(1,n-1)),x0=40+(W-80-dx*(n-1))/2,Y=95,R=22;
+ const X=j=>x0+j*dx;
+ const defs=el("defs",{});[["m0","#565f89"],["m1","#9ece6a"]].forEach(([id,c])=>{const m=el("marker",{id,viewBox:"0 0 10 10",refX:"9",refY:"5",markerWidth:"7",markerHeight:"7",orient:"auto"});m.appendChild(el("path",{d:"M0,0 L10,5 L0,10 z",fill:c}));defs.appendChild(m)});svg.appendChild(defs);
+ svg.appendChild(el("line",{x1:X(0)-38,y1:Y,x2:X(0)-R-3,y2:Y,class:"edge","marker-end":"url(#m0)"}));
+ const act=paso>=0&&paso<a.camino.length?a.camino[paso]:null;
+ a.ar.forEach(([f,t,lab])=>{
+  const on=act&&act[0]===f&&act[1]===t;
+  let path,lx,ly;
+  if(f===t){path=`M ${X(f)-10} ${Y-R+3} C ${X(f)-34} ${Y-70}, ${X(f)+34} ${Y-70}, ${X(f)+10} ${Y-R+3}`;lx=X(f);ly=Y-62}
+  else{path=`M ${X(f)+R} ${Y} L ${X(t)-R-3} ${Y}`;lx=(X(f)+X(t))/2;ly=Y+22}
+  svg.appendChild(el("path",{d:path,class:"edge"+(on?" act":""),"marker-end":on?"url(#m1)":"url(#m0)"}));
+  svg.appendChild(el("text",{x:lx,y:ly,class:"elab"+(on?" act":"")},lab));
+ });
+ const cur=paso<0?0:paso>=a.camino.length?(a.camino.length?a.camino[a.camino.length-1][1]:0):a.camino[paso][1];
+ const fin=paso>=a.camino.length;
+ for(let j=0;j<n;j++){
+  let c="st"+(j===cur?" act":"");
+  if(j===cur&&fin)c+=a.mal?" mal":a.fin.includes(j)?" ok":"";
+  const g=el("g",{class:c});
+  g.appendChild(el("circle",{cx:X(j),cy:Y,r:R}));
+  if(a.fin.includes(j))g.appendChild(el("circle",{cx:X(j),cy:Y,r:R-5,class:"in"}));
+  g.appendChild(el("text",{x:X(j),y:Y+5},"q"+j));svg.appendChild(g);
+ }
+ $("leyafd").textContent=fin?a.ley:"Leyendo carácter por carácter…";
+}
+
+/* ---------- pintura general ---------- */
+function construirFuente(){
+ const pre=$("src");pre.innerHTML="";
+ [...D.src].forEach((c,k)=>{const s=document.createElement("span");s.className="ch";s.dataset.k=k;s.textContent=c;pre.appendChild(s)});
+}
+function limpiar(){timers.forEach(clearTimeout);timers=[]}
+function render(anim){
+ limpiar();
+ const p=P[i];
+ const chars=$("src").children;
+ // estado de los caracteres
+ for(let k=0;k<chars.length;k++)chars[k].className="ch";
+ for(let s=0;s<i;s++){const q=P[s];for(let k=q.ini;k<q.fin;k++)chars[k].className="ch "+(q.k==="err"?"errh":"hecho")}
+ const ini=p?p.ini:0,fin=p?p.fin:0;
+ const cls=p&&p.k==="tok"?"tok":p&&p.k==="err"?"err":"com";
+ // panel
+ const a=p&&p.k!=="eof"&&p.k!=="com"&&i>=0?afdDe(p):null;
+ if(i<0){$("lex").textContent="·";$("tipo").textContent="inicio";$("tipo").className="tipo com";$("pos").textContent="";
+  $("patron").textContent="El escáner empieza en el carácter 1 de la línea 1.";
+  $("expl").innerHTML="Pulsa <b>Siguiente</b>: el escáner salta espacios y saltos de línea, y luego toma el <b>lexema más largo</b> que encaje con algún patrón.";dibujarAFD(null)}
+ else if(p.k==="tok"){$("lex").textContent=p.lexema;$("tipo").textContent=p.tipo;$("tipo").className="tipo";
+  $("pos").textContent=`línea ${p.linea}, columna ${p.col}`;$("patron").textContent="Patrón: "+PATRON[p.tipo];
+  $("expl").innerHTML=`Se leen <b>${p.lexema.length}</b> carácter(es) y se produce el token <b>${p.tipo}</b> «${esc(p.lexema)}». Se agrega a la tabla con su línea y columna.`}
+ else if(p.k==="err"){$("lex").textContent=p.texto;$("tipo").textContent="ERROR LÉXICO";$("tipo").className="tipo err";
+  $("pos").textContent=`línea ${p.linea}, columna ${p.col}`;$("patron").textContent="Mensaje: "+p.msg;
+  $("expl").innerHTML="Ningún patrón reconoce este texto. Se guarda el error, se <b>descarta</b> el lexema y el escáner <b>sigue</b>: así se reportan varios errores en una sola pasada."}
+ else if(p.k==="com"){$("lex").textContent=p.texto.length>22?p.texto.slice(0,21)+"…":p.texto;$("tipo").textContent="se descarta";$("tipo").className="tipo com";$("pos").textContent="";
+  $("patron").textContent="Comentario // …  o  /* … */";
+  $("expl").innerHTML="Los comentarios y espacios <b>no producen tokens</b>. Solo se cuentan los saltos de línea para que las posiciones sean correctas.";dibujarAFD(null)}
+ else{$("lex").textContent="$";$("tipo").textContent="EOF";$("tipo").className="tipo";$("pos").textContent="";
+  $("patron").textContent="Fin del archivo";
+  $("expl").innerHTML="Se agrega el token final <b>EOF</b>, que el autómata de pila ve como <b>$</b>. Los tokens pasan al análisis sintáctico"+(D.pasos.some(q=>q.k==="err")?", <b>pero como hay errores léxicos, main.py no ejecuta la fase sintáctica</b>.":".");dibujarAFD(null)}
+ // animacion caracter por caracter
+ if(p&&p.k!=="eof"){
+  const n=fin-ini,dt=anim?Math.min(420,2600/Math.max(1,n)):0;
+  if(a)dibujarAFD(a,anim?-1:a.camino.length);
+  if(anim){
+   for(let k=0;k<n;k++)timers.push(setTimeout(()=>{chars[ini+k].className="ch lee cursor";if(k>0)chars[ini+k-1].className="ch lee";if(a)dibujarAFD(a,k)},(k+1)*dt));
+   timers.push(setTimeout(()=>{for(let k=ini;k<fin;k++)chars[k].className="ch "+cls;if(a)dibujarAFD(a,a.camino.length);pintarTabla(true)},(n+1)*dt+250));
+  }else{for(let k=ini;k<fin;k++)chars[k].className="ch "+cls}
+  const c=chars[ini];if(c)c.scrollIntoView({block:"nearest",behavior:anim?"smooth":"auto"});
+ }
+ if(!anim||!p||p.k==="eof")pintarTabla(anim);
+ $("cont").textContent=i<0?`Inicio · ${P.length} pasos`:`Paso ${i+1} de ${P.length}`;
+ $("prev").disabled=i<0;$("reset").disabled=i<0;$("next").disabled=i>=P.length-1;$("end").disabled=i>=P.length-1;
+ $("next").textContent=i>=P.length-1?"✓ Terminado":"Siguiente ▶";
+}
+function pintarTabla(anim){
+ const T=$("tt");T.innerHTML="<tr><th>Nº</th><th>TIPO</th><th>LEXEMA</th><th>LÍNEA</th><th>COL</th></tr>";
+ let n=0;const E=$("errs");E.innerHTML="";
+ for(let s=0;s<=i;s++){const q=P[s];
+  if(q.k==="tok"){n++;const tr=document.createElement("tr");if(anim&&s===i)tr.className="nuevo";
+   tr.innerHTML=`<td>${n}</td><td class="t-${q.tipo}">${q.tipo}</td><td></td><td>${q.linea}</td><td>${q.col}</td>`;tr.children[2].textContent=q.lexema;T.appendChild(tr)}
+  if(q.k==="err"){const d=document.createElement("div");d.className="errl";d.textContent=`Error léxico [línea ${q.linea}, columna ${q.col}]: ${q.msg}`;E.appendChild(d)}
+ }
+ if(!E.children.length)E.innerHTML='<div style="color:var(--dim);font-size:13px">Sin errores hasta ahora.</div>';
+ $("ttwrap").scrollTop=1e6;
+}
+let bloqueo=false;
+function sig(){if(bloqueo||i>=P.length-1)return;i++;render(true);bloqueo=true;setTimeout(()=>bloqueo=false,400)}
+function ant(){if(i>-1){i--;render(false)}}
+function cargar(){D=DATOS[sel.value];P=D.pasos;i=-1;construirFuente();render(false)}
+const sel=$("prog");
+Object.keys(DATOS).forEach(k=>{const o=document.createElement("option");o.value=k;o.textContent=k;sel.appendChild(o)});
+sel.onchange=cargar;$("next").onclick=sig;$("prev").onclick=ant;
+$("reset").onclick=()=>{i=-1;render(false)};$("end").onclick=()=>{i=P.length-1;render(false)};
+document.addEventListener("keydown",e=>{if(e.target.tagName==="SELECT")return;
+ if(e.key==="ArrowRight"){e.preventDefault();sig()}if(e.key==="ArrowLeft"){e.preventDefault();ant()}});
+cargar();
+</script></body></html>

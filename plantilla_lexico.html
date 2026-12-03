@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Simulación del analizador léxico</title>
+<style>
+:root{
+ --bg:#1a1b26;--bg2:#16161e;--card:#1f2335;--card2:#24283b;--borde:#3b4261;--sel:#283457;
+ --fg:#c0caf5;--dim:#565f89;--dim2:#737aa2;--azul:#7aa2f7;--cian:#7dcfff;--morado:#bb9af7;
+ --verde:#9ece6a;--naranja:#ff9e64;--amarillo:#e0af68;--rojo:#f7768e;--teal:#73daca}
+*{box-sizing:border-box}
+body{font-family:"Segoe UI",Inter,Arial,sans-serif;margin:0;background:var(--bg);color:var(--fg)}
+header{background:var(--bg2);border-bottom:1px solid var(--borde);padding:14px 24px}
+header h1{margin:0;font-size:19px;color:var(--azul)}
+header p{margin:4px 0 0;font-size:13px;color:var(--dim2)}
+main{max-width:1250px;margin:0 auto;padding:16px 24px 40px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+select,button{font:inherit;color:var(--fg);background:var(--card2);border:1px solid var(--borde);border-radius:8px;padding:7px 14px;cursor:pointer}
+button:hover:not(:disabled){border-color:var(--azul);color:var(--azul)}
+button:disabled{opacity:.35;cursor:default}
+button.sig{background:var(--azul);color:var(--bg);border-color:var(--azul);font-weight:700;font-size:16px;padding:9px 26px}
+button.sig:hover:not(:disabled){background:var(--cian);border-color:var(--cian);color:var(--bg)}
+#cont{font-size:14px;color:var(--amarillo);font-family:Consolas,monospace}
+kbd{background:var(--card2);border:1px solid var(--borde);border-radius:4px;padding:0 5px;font-size:11px}
+.card{background:var(--card);border:1px solid var(--borde);border-radius:10px;padding:14px}
+.card h3{margin:0 0 10px;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--dim2)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+pre.src{margin:0;font-family:Consolas,monospace;font-size:15px;line-height:1.55;background:var(--bg2);padding:12px;border-radius:8px;max-height:420px;overflow:auto;white-space:pre}
+.ch{transition:color .5s,background .5s;border-radius:2px}
+.ch.hecho{color:var(--dim)}
+.ch.lee{background:#3d59a1;color:#fff}
+.ch.tok{background:var(--amarillo);color:var(--bg)}
+.ch.com{background:#2f3549;color:var(--dim2);font-style:italic}
+.ch.err{background:var(--rojo);color:var(--bg)}
+.ch.errh{color:var(--rojo);text-decoration:underline wavy var(--rojo)}
+.ch.cursor{box-shadow:inset 2px 0 0 var(--cian)}
+.res{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.lex{font-family:Consolas,monospace;font-size:26px;font-weight:700;color:var(--amarillo);background:var(--bg2);padding:4px 14px;border-radius:8px;min-width:60px;text-align:center}
+.tipo{font-family:Consolas,monospace;font-size:15px;font-weight:700;padding:5px 12px;border-radius:8px;background:var(--sel);color:var(--cian)}
+.tipo.err{background:#4a2530;color:var(--rojo)}
+.tipo.com{background:#2f3549;color:var(--dim2)}
+.patron{font-family:Consolas,monospace;font-size:13px;color:var(--teal);margin-top:10px;background:var(--bg2);padding:8px 12px;border-radius:6px}
+.expl{font-size:14px;line-height:1.6;margin-top:10px}
+.expl b{color:var(--cian)}
+/* AFD */
+.edge{stroke:var(--dim);stroke-width:1.6;fill:none}
+.edge.act{stroke:var(--verde);stroke-width:3}
+.elab{font-family:Consolas,monospace;font-size:12px;fill:var(--dim2);text-anchor:middle}
+.elab.act{fill:var(--verde);font-weight:700}
+.st circle{fill:var(--card2);stroke:var(--borde);stroke-width:1.6;transition:all .3s}
+.st .in{fill:none}
+.st text{font-family:Consolas,monospace;font-size:13px;fill:var(--dim2);text-anchor:middle}
+.st.act circle{fill:var(--sel);stroke:var(--azul);stroke-width:3.5;filter:drop-shadow(0 0 8px #7aa2f7aa)}
+.st.act text{fill:var(--cian);font-weight:700}
+.st.ok circle{stroke:var(--verde);filter:drop-shadow(0 0 8px #9ece6aaa)}
+.st.ok text{fill:var(--verde)}
+.st.mal circle{stroke:var(--rojo);filter:drop-shadow(0 0 8px #f7768eaa)}
+.leyafd{font-size:12px;color:var(--dim2);margin-top:4px}
+table.tt{width:100%;border-collapse:collapse;font-family:Consolas,monospace;font-size:13px}
+table.tt th,table.tt td{padding:4px 8px;border-bottom:1px solid #292e42;text-align:left}
+table.tt th{color:var(--dim2)}
+table.tt tr.nuevo{animation:entra 1s ease-out}
+@keyframes entra{from{background:#3d59a1;opacity:0;transform:translateX(-20px)}to{opacity:1}}
+.ttwrap{max-height:260px;overflow:auto}
+.t-PALABRA_RESERVADA{color:var(--morado)} .t-IDENTIFICADOR{color:var(--fg)} .t-ENTERO,.t-REAL{color:var(--naranja)}
+.t-CADENA,.t-CARACTER{color:var(--verde)} .t-OPERADOR{color:var(--cian)} .t-DELIMITADOR{color:var(--dim2)} .t-PREPROCESADOR{color:var(--rojo)}
+.errl{font-family:Consolas,monospace;font-size:13px;color:var(--rojo);padding:3px 0}
+</style></head><body>
+<header><h1>Analizador léxico · simulación paso a paso</h1>
+<p>Cada clic en <b>Siguiente</b> reconoce un lexema con la regla del lexema más largo, igual que <code>lexer.py</code>.</p></header>
+<main>
+<div class="bar">
+ <label>Programa&nbsp; <select id="prog"></select></label>
+ <button id="reset">⏮ Reiniciar</button>
+ <button id="prev">◀ Anterior</button>
+ <button id="next" class="sig">Siguiente ▶</button>
+ <button id="end">Ir al final ⏭</button>
+ <span id="cont"></span>
+ <span style="font-size:12px;color:var(--dim)">Teclado: <kbd>→</kbd> siguiente · <kbd>←</kbd> anterior</span>
+</div>
+<div class="grid">
+ <div class="card"><h3>Código fuente</h3><pre class="src" id="src"></pre></div>
+ <div>
+  <div class="card"><h3>Lexema reconocido</h3>
+   <div class="res"><span class="lex" id="lex"></span><span class="tipo" id="tipo"></span><span id="pos" style="font-size:13px;color:var(--dim2)"></span></div>
+   <div class="patron" id="patron"></div>
+   <div class="expl" id="expl"></div>
+  </div>
+  <div class="card" style="margin-top:14px"><h3>Autómata finito que lo reconoce</h3>
+   <svg id="afd" width="100%" height="150"></svg>
+   <div class="leyafd" id="leyafd"></div>
+  </div>
+ </div>
+</div>
+<div class="grid" style="margin-top:14px">
+ <div class="card"><h3>Tabla de tokens (tokens.txt)</h3><div class="ttwrap" id="ttwrap"><table class="tt" id="tt"></table></div></div>
+ <div class="card"><h3>Errores léxicos (errores.txt)</h3><div id="errs"></div></div>
+</div>
+</main>
+<script>
+const DATOS=/*DATOS*/;
+const NS="http://www.w3.org/2000/svg";
+const PATRON={
+ PALABRA_RESERVADA:"[A-Za-z_][A-Za-z0-9_]*  y el lexema está en la lista de palabras reservadas",
+ IDENTIFICADOR:"[A-Za-z_][A-Za-z0-9_]*  (no es palabra reservada)",
+ ENTERO:"[0-9]+", REAL:"[0-9]+ . [0-9]+",
+ CARACTER:"' ( \\. | [^\\'\\n] ) '", CADENA:"\" ( \\. | [^\\\"\\n] )* \"",
+ OPERADOR:"<= >= == != && || ++ -- += -= *= /= %=  |  + - * / % = < > ! &",
+ DELIMITADOR:"( ) { } ; ,", PREPROCESADOR:"#include <archivo>  |  #include \"archivo\""};
+let D,P,i=0,timers=[];
+const $=id=>document.getElementById(id);
+function el(t,a,x){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(x!=null)e.textContent=x;return e}
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+
+/* ---------- AFD de cada clase: estados, aristas y recorrido por caracter ---------- */
+function afdDe(p){
+ const L=p.lexema||p.texto||"";
+ if(p.k==="tok"&&(p.tipo==="IDENTIFICADOR"||p.tipo==="PALABRA_RESERVADA"))
+  return {n:2,fin:[1],ar:[[0,1,"letra, _"],[1,1,"letra, dígito, _"]],camino:[...L].map((c,k)=>k===0?[0,1]:[1,1]),
+   ley:p.tipo==="PALABRA_RESERVADA"?"Al aceptar se busca el lexema en la lista de reservadas: está, así que es PALABRA_RESERVADA.":"Al aceptar se busca en la lista de reservadas: no está, así que es IDENTIFICADOR."};
+ if(p.k==="tok"&&(p.tipo==="ENTERO"||p.tipo==="REAL")){
+  let s=0;const cam=[...L].map(c=>{const a=s;s=c==="."?2:(s===0?1:s===2?3:s);return [a,s]});
+  return {n:4,fin:[1,3],ar:[[0,1,"dígito"],[1,1,"dígito"],[1,2,"."],[2,3,"dígito"],[3,3,"dígito"]],camino:cam,
+   ley:p.tipo==="REAL"?"Termina en q3 (acepta REAL): hubo dígitos, un punto y más dígitos.":"Termina en q1 (acepta ENTERO): solo dígitos."};}
+ if(p.k==="tok"&&p.tipo==="CADENA")
+  return {n:3,fin:[2],ar:[[0,1,"\""],[1,1,"otro carácter"],[1,2,"\""]],camino:[...L].map((c,k)=>k===0?[0,1]:k===L.length-1?[1,2]:[1,1]),ley:"Todo lo que va entre comillas es una sola CADENA."};
+ if(p.k==="tok"&&p.tipo==="CARACTER")
+  return {n:4,fin:[3],ar:[[0,1,"'"],[1,2,"carácter"],[2,3,"'"]],camino:L.length===3?[[0,1],[1,2],[2,3]]:[[0,1],[1,2],[1,2],[2,3]],ley:"Un solo carácter (o una secuencia de escape como \\n) entre comillas simples."};
+ if(p.k==="tok"&&p.tipo==="PREPROCESADOR")
+  return {n:2,fin:[1],ar:[[0,1,"#include <…>"]],camino:[...L].map((c,k)=>k===L.length-1?[0,1]:[0,0]),ley:"Se lee la línea completa y se compara con el patrón de #include."};
+ if(p.k==="tok"){
+  const ar=[...L].map((c,k)=>[k,k+1,c]);
+  return {n:L.length+1,fin:[L.length],ar,camino:[...L].map((c,k)=>[k,k+1]),
+   ley:L.length===2?`Lexema más largo: se prueba primero el operador de 2 caracteres «${L}» antes que «${L[0]}» solo.`:"Símbolo de un solo carácter."};}
+ if(p.k==="err"){
+  const L2=p.texto;
+  return {n:2,fin:[1],ar:[[0,1,"?"]],camino:[...L2].map(()=>[0,0]),mal:true,ley:"Ningún patrón acepta este lexema: se reporta el error, se descarta y el escaneo continúa."};}
+ return null;
+}
+function dibujarAFD(a,paso){
+ const svg=$("afd");svg.innerHTML="";
+ if(!a){$("leyafd").textContent="";return}
+ const W=svg.clientWidth||560,n=a.n,dx=Math.min(130,(W-80)/Math.max(1,n-1)),x0=40+(W-80-dx*(n-1))/2,Y=95,R=22;
+ const X=j=>x0+j*dx;
+ const defs=el("defs",{});[["m0","#565f89"],["m1","#9ece6a"]].forEach(([id,c])=>{const m=el("marker",{id,viewBox:"0 0 10 10",refX:"9",refY:"5",markerWidth:"7",markerHeight:"7",orient:"auto"});m.appendChild(el("path",{d:"M0,0 L10,5 L0,10 z",fill:c}));defs.appendChild(m)});svg.appendChild(defs);
+ svg.appendChild(el("line",{x1:X(0)-38,y1:Y,x2:X(0)-R-3,y2:Y,class:"edge","marker-end":"url(#m0)"}));
+ const act=paso>=0&&paso<a.camino.length?a.camino[paso]:null;
+ a.ar.forEach(([f,t,lab])=>{
+  const on=act&&act[0]===f&&act[1]===t;
+  let path,lx,ly;
+  if(f===t){path=`M ${X(f)-10} ${Y-R+3} C ${X(f)-34} ${Y-70}, ${X(f)+34} ${Y-70}, ${X(f)+10} ${Y-R+3}`;lx=X(f);ly=Y-62}
+  else{path=`M ${X(f)+R} ${Y} L ${X(t)-R-3} ${Y}`;lx=(X(f)+X(t))/2;ly=Y+22}
+  svg.appendChild(el("path",{d:path,class:"edge"+(on?" act":""),"marker-end":on?"url(#m1)":"url(#m0)"}));
+  svg.appendChild(el("text",{x:lx,y:ly,class:"elab"+(on?" act":"")},lab));
+ });
+ const cur=paso<0?0:paso>=a.camino.length?(a.camino.length?a.camino[a.camino.length-1][1]:0):a.camino[paso][1];
+ const fin=paso>=a.camino.length;
+ for(let j=0;j<n;j++){
+  let c="st"+(j===cur?" act":"");
+  if(j===cur&&fin)c+=a.mal?" mal":a.fin.includes(j)?" ok":"";
+  const g=el("g",{class:c});
+  g.appendChild(el("circle",{cx:X(j),cy:Y,r:R}));
+  if(a.fin.includes(j))g.appendChild(el("circle",{cx:X(j),cy:Y,r:R-5,class:"in"}));
+  g.appendChild(el("text",{x:X(j),y:Y+5},"q"+j));svg.appendChild(g);
+ }
+ $("leyafd").textContent=fin?a.ley:"Leyendo carácter por carácter…";
+}
+
+/* ---------- pintura general ---------- */
+function construirFuente(){
+ const pre=$("src");pre.innerHTML="";
+ [...D.src].forEach((c,k)=>{const s=document.createElement("span");s.className="ch";s.dataset.k=k;s.textContent=c;pre.appendChild(s)});
+}
+function limpiar(){timers.forEach(clearTimeout);timers=[]}
+function render(anim){
+ limpiar();
+ const p=P[i];
+ const chars=$("src").children;
+ // estado de los caracteres
+ for(let k=0;k<chars.length;k++)chars[k].className="ch";
+ for(let s=0;s<i;s++){const q=P[s];for(let k=q.ini;k<q.fin;k++)chars[k].className="ch "+(q.k==="err"?"errh":"hecho")}
+ const ini=p?p.ini:0,fin=p?p.fin:0;
+ const cls=p&&p.k==="tok"?"tok":p&&p.k==="err"?"err":"com";
+ // panel
+ const a=p&&p.k!=="eof"&&p.k!=="com"&&i>=0?afdDe(p):null;
+ if(i<0){$("lex").textContent="·";$("tipo").textContent="inicio";$("tipo").className="tipo com";$("pos").textContent="";
+  $("patron").textContent="El escáner empieza en el carácter 1 de la línea 1.";
+  $("expl").innerHTML="Pulsa <b>Siguiente</b>: el escáner salta espacios y saltos de línea, y luego toma el <b>lexema más largo</b> que encaje con algún patrón.";dibujarAFD(null)}
+ else if(p.k==="tok"){$("lex").textContent=p.lexema;$("tipo").textContent=p.tipo;$("tipo").className="tipo";
+  $("pos").textContent=`línea ${p.linea}, columna ${p.col}`;$("patron").textContent="Patrón: "+PATRON[p.tipo];
+  $("expl").innerHTML=`Se leen <b>${p.lexema.length}</b> carácter(es) y se produce el token <b>${p.tipo}</b> «${esc(p.lexema)}». Se agrega a la tabla con su línea y columna.`}
+ else if(p.k==="err"){$("lex").textContent=p.texto;$("tipo").textContent="ERROR LÉXICO";$("tipo").className="tipo err";
+  $("pos").textContent=`línea ${p.linea}, columna ${p.col}`;$("patron").textContent="Mensaje: "+p.msg;
+  $("expl").innerHTML="Ningún patrón reconoce este texto. Se guarda el error, se <b>descarta</b> el lexema y el escáner <b>sigue</b>: así se reportan varios errores en una sola pasada."}
+ else if(p.k==="com"){$("lex").textContent=p.texto.length>22?p.texto.slice(0,21)+"…":p.texto;$("tipo").textContent="se descarta";$("tipo").className="tipo com";$("pos").textContent="";
+  $("patron").textContent="Comentario // …  o  /* … */";
+  $("expl").innerHTML="Los comentarios y espacios <b>no producen tokens</b>. Solo se cuentan los saltos de línea para que las posiciones sean correctas.";dibujarAFD(null)}
+ else{$("lex").textContent="$";$("tipo").textContent="EOF";$("tipo").className="tipo";$("pos").textContent="";
+  $("patron").textContent="Fin del archivo";
+  $("expl").innerHTML="Se agrega el token final <b>EOF</b>, que el autómata de pila ve como <b>$</b>. Los tokens pasan al análisis sintáctico"+(D.pasos.some(q=>q.k==="err")?", <b>pero como hay errores léxicos, main.py no ejecuta la fase sintáctica</b>.":".");dibujarAFD(null)}
+ // animacion caracter por caracter
+ if(p&&p.k!=="eof"){
+  const n=fin-ini,dt=anim?Math.min(420,2600/Math.max(1,n)):0;
+  if(a)dibujarAFD(a,anim?-1:a.camino.length);
+  if(anim){
+   for(let k=0;k<n;k++)timers.push(setTimeout(()=>{chars[ini+k].className="ch lee cursor";if(k>0)chars[ini+k-1].className="ch lee";if(a)dibujarAFD(a,k)},(k+1)*dt));
+   timers.push(setTimeout(()=>{for(let k=ini;k<fin;k++)chars[k].className="ch "+cls;if(a)dibujarAFD(a,a.camino.length);pintarTabla(true)},(n+1)*dt+250));
+  }else{for(let k=ini;k<fin;k++)chars[k].className="ch "+cls}
+  const c=chars[ini];if(c)c.scrollIntoView({block:"nearest",behavior:anim?"smooth":"auto"});
+ }
+ if(!anim||!p||p.k==="eof")pintarTabla(anim);
+ $("cont").textContent=i<0?`Inicio · ${P.length} pasos`:`Paso ${i+1} de ${P.length}`;
+ $("prev").disabled=i<0;$("reset").disabled=i<0;$("next").disabled=i>=P.length-1;$("end").disabled=i>=P.length-1;
+ $("next").textContent=i>=P.length-1?"✓ Terminado":"Siguiente ▶";
+}
+function pintarTabla(anim){
+ const T=$("tt");T.innerHTML="<tr><th>Nº</th><th>TIPO</th><th>LEXEMA</th><th>LÍNEA</th><th>COL</th></tr>";
+ let n=0;const E=$("errs");E.innerHTML="";
+ for(let s=0;s<=i;s++){const q=P[s];
+  if(q.k==="tok"){n++;const tr=document.createElement("tr");if(anim&&s===i)tr.className="nuevo";
+   tr.innerHTML=`<td>${n}</td><td class="t-${q.tipo}">${q.tipo}</td><td></td><td>${q.linea}</td><td>${q.col}</td>`;tr.children[2].textContent=q.lexema;T.appendChild(tr)}
+  if(q.k==="err"){const d=document.createElement("div");d.className="errl";d.textContent=`Error léxico [línea ${q.linea}, columna ${q.col}]: ${q.msg}`;E.appendChild(d)}
+ }
+ if(!E.children.length)E.innerHTML='<div style="color:var(--dim);font-size:13px">Sin errores hasta ahora.</div>';
+ $("ttwrap").scrollTop=1e6;
+}
+let bloqueo=false;
+function sig(){if(bloqueo||i>=P.length-1)return;i++;render(true);bloqueo=true;setTimeout(()=>bloqueo=false,400)}
+function ant(){if(i>-1){i--;render(false)}}
+function cargar(){D=DATOS[sel.value];P=D.pasos;i=-1;construirFuente();render(false)}
+const sel=$("prog");
+Object.keys(DATOS).forEach(k=>{const o=document.createElement("option");o.value=k;o.textContent=k;sel.appendChild(o)});
+sel.onchange=cargar;$("next").onclick=sig;$("prev").onclick=ant;
+$("reset").onclick=()=>{i=-1;render(false)};$("end").onclick=()=>{i=P.length-1;render(false)};
+document.addEventListener("keydown",e=>{if(e.target.tagName==="SELECT")return;
+ if(e.key==="ArrowRight"){e.preventDefault();sig()}if(e.key==="ArrowLeft"){e.preventDefault();ant()}});
+cargar();
+</script></body></html>

@@ -23,6 +23,7 @@ Dado un archivo `.c`, genera en `salida/<nombre>/`:
 | `semantico.py` | Análisis semántico |
 | `documentacion.py` | Generación del PDF de documentación |
 | `test_compilador.py` | Pruebas |
+| `animacion_lexico.py` | Genera `animacion_lexico.html` a partir de `plantilla_lexico.html` |
 | `animacion.py` | Genera `animacion_apd.html` a partir de `plantilla_animacion.html` |
 | `ejemplos/` | Programas con errores léxicos, sintácticos y semánticos |
 | `documentos/` | Diagramas |
@@ -53,6 +54,14 @@ Abre `animacion_apd.html` en el navegador para ver, paso a paso, cómo cambian e
 python animacion.py
 python animacion.py mi_programa.c
 ```
+
+## Animación del analizador léxico
+
+`animacion_lexico.html` muestra cómo el escáner lee el código carácter por carácter, el autómata finito de cada clase de token y cómo se llena la tabla de tokens. Se regenera con `python animacion_lexico.py`.
+
+## Guion de la presentación
+
+Ver `GUION_PRESENTACION.md`.
 
 ## Pruebas
 
