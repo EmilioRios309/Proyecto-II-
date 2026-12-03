@@ -1,0 +1,265 @@
+﻿<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Simulación del autómata de pila</title>
+<style>
+:root{
+ --bg:#1a1b26;--bg2:#16161e;--card:#1f2335;--card2:#24283b;--borde:#3b4261;--sel:#283457;
+ --fg:#c0caf5;--dim:#565f89;--dim2:#737aa2;--azul:#7aa2f7;--cian:#7dcfff;--morado:#bb9af7;
+ --verde:#9ece6a;--naranja:#ff9e64;--amarillo:#e0af68;--rojo:#f7768e;--teal:#73daca}
+*{box-sizing:border-box}
+body{font-family:"Segoe UI",Inter,Arial,sans-serif;margin:0;background:var(--bg);color:var(--fg)}
+header{background:var(--bg2);border-bottom:1px solid var(--borde);padding:14px 24px}
+header h1{margin:0;font-size:19px;color:var(--azul)}
+header p{margin:4px 0 0;font-size:13px;color:var(--dim2)}
+main{max-width:1250px;margin:0 auto;padding:16px 24px 40px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+select,button{font:inherit;color:var(--fg);background:var(--card2);border:1px solid var(--borde);border-radius:8px;padding:7px 14px;cursor:pointer}
+button:hover:not(:disabled){border-color:var(--azul);color:var(--azul)}
+button:disabled{opacity:.35;cursor:default}
+button.sig{background:var(--azul);color:var(--bg);border-color:var(--azul);font-weight:700;font-size:16px;padding:9px 26px}
+button.sig:hover:not(:disabled){background:var(--cian);border-color:var(--cian);color:var(--bg)}
+#cont{font-size:14px;color:var(--amarillo);font-family:Consolas,monospace}
+.card{background:var(--card);border:1px solid var(--borde);border-radius:10px;padding:14px}
+.card h3{margin:0 0 10px;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--dim2)}
+.tokens{display:flex;flex-wrap:wrap;gap:5px}
+.tok{padding:4px 9px;border-radius:6px;font-family:Consolas,monospace;font-size:14px;border:1px solid var(--borde);background:var(--card2);color:var(--fg);transition:all .9s ease}
+.tok.done{color:var(--dim);border-color:#2a2e42;background:var(--bg2);text-decoration:line-through}
+.tok.cur{color:var(--bg);background:var(--amarillo);border-color:var(--amarillo);font-weight:700;transform:translateY(-4px);box-shadow:0 4px 14px #e0af6855}
+/* APD */
+#apdwrap{overflow-x:auto;overflow-y:hidden;margin-top:4px;padding-bottom:4px}
+#apdwrap::-webkit-scrollbar{height:8px}#apdwrap::-webkit-scrollbar-thumb{background:var(--borde);border-radius:4px}
+svg{display:block}
+.edge{stroke:var(--dim);stroke-width:1.6;fill:none}
+.arista.visit .edge{stroke:#3d59a1}
+.arista.activa .edge{stroke:var(--verde);stroke-width:3.2;stroke-dasharray:9 6;animation:flujo 1.6s linear}
+@keyframes flujo{from{stroke-dashoffset:75}to{stroke-dashoffset:0}}
+.elab{font-family:Consolas,monospace;font-size:11px;fill:var(--dim);text-anchor:middle}
+.arista.activa .elab{fill:var(--verde);font-weight:700;font-size:12px}
+.lazo .edge{stroke:#2f3549}
+.lazo .llab{display:none}
+.lazo.activa .edge{stroke:var(--morado);stroke-width:3;stroke-dasharray:8 5;animation:flujo 1.6s linear}
+.lazo.activa .llab{display:block;font-family:Consolas,monospace;font-size:12px;font-weight:700;fill:var(--morado);text-anchor:middle}
+.lazo.activa .lbg{display:block}
+.lbg{display:none;fill:var(--bg2);stroke:var(--morado);stroke-width:1;rx:5}
+.nodo circle{fill:var(--card2);stroke:var(--borde);stroke-width:1.6;transition:all .8s}
+.nodo .inner{fill:none}
+.nodo text{font-family:Consolas,monospace;font-size:12px;fill:var(--dim2);text-anchor:middle;transition:all .8s}
+.nodo.visit circle{stroke:#3d59a1}
+.nodo.visit text{fill:var(--fg)}
+.nodo.actual circle{fill:var(--sel);stroke:var(--azul);stroke-width:3.5;filter:drop-shadow(0 0 8px #7aa2f7aa)}
+.nodo.actual .inner{fill:none;stroke-width:2}
+.nodo.actual text{fill:var(--cian);font-weight:700}
+.nodo.acepta circle{stroke:var(--verde);filter:drop-shadow(0 0 10px #9ece6aaa)}
+.nodo.acepta text{fill:var(--verde)}
+.leyapd{font-size:12px;color:var(--dim2);margin-top:6px;line-height:1.5}
+.leyapd b.m{color:var(--morado)} .leyapd b.v{color:var(--verde)} .leyapd b.a{color:var(--azul)}
+/* resto */
+.grid{display:grid;grid-template-columns:280px 1fr;gap:14px;margin-top:14px}
+.stackbox{min-height:440px}
+.cima{font-size:11px;color:var(--rojo);font-weight:700;margin-bottom:4px;letter-spacing:.05em}
+.stack{display:flex;flex-direction:column;gap:4px}
+.cell{padding:6px 12px;border-radius:6px;font-family:Consolas,monospace;font-size:14px;border:1px solid var(--borde);background:var(--card2)}
+.cell.nt{color:var(--morado);border-color:#4b3f72;background:#2a2540}
+.cell.t{color:var(--amarillo);border-color:#5c4a2a;background:#2b2620}
+.cell.z{color:var(--dim2);background:var(--bg2)}
+.cell.top{box-shadow:0 0 0 2px var(--rojo)}
+.cell.push{animation:push 1.1s cubic-bezier(.2,.8,.3,1) both}
+@keyframes push{0%{opacity:0;transform:translateY(-34px) scale(.85);background:#2d4a3a}60%{opacity:1}100%{opacity:1;transform:none}}
+.ghost{animation:pop 1.1s ease-in forwards;pointer-events:none}
+@keyframes pop{0%{opacity:1;transform:none}100%{opacity:0;transform:translateX(90px) rotate(6deg)}}
+.estado{font-family:Consolas,monospace;font-size:24px;font-weight:700;color:var(--cian)}
+.badge{display:inline-block;padding:3px 12px;border-radius:12px;font-size:12px;font-weight:700;margin-left:10px;vertical-align:middle}
+.badge.r0,.badge.r1,.badge.r4{background:#2f3549;color:var(--fg)}
+.badge.r2{background:#3a2f5c;color:var(--morado)}
+.badge.r3{background:#2c3f2a;color:var(--verde)}
+.badge.r4{background:#2c3f2a;color:var(--verde)}
+.delta{font-family:Consolas,monospace;font-size:16px;margin:12px 0;padding:12px 14px;border-radius:8px;background:var(--bg2);border-left:4px solid var(--dim);word-break:break-word}
+.delta.r2{border-color:var(--morado)} .delta.r3,.delta.r4{border-color:var(--verde)} .delta.r1{border-color:var(--azul)}
+.expl{font-size:14px;line-height:1.6;color:var(--fg)}
+.expl b{color:var(--cian)}
+table.hist{width:100%;border-collapse:collapse;font-size:12px;font-family:Consolas,monospace}
+table.hist td,table.hist th{border-bottom:1px solid #292e42;padding:4px 6px;text-align:left}
+table.hist th{color:var(--dim2)}
+.histwrap{max-height:200px;overflow:auto}
+tr.cur{background:var(--sel)} tr.r2 td:first-child{border-left:3px solid var(--morado)} tr.r3 td:first-child{border-left:3px solid var(--verde)}
+pre.src{margin:0;font-size:12.5px;max-height:130px;overflow:auto;background:var(--bg2);color:var(--fg);padding:10px;border-radius:8px}
+kbd{background:var(--card2);border:1px solid var(--borde);border-radius:4px;padding:0 5px;font-size:11px}
+</style></head><body>
+<header><h1>Autómata de pila determinista · simulación paso a paso</h1>
+<p>Cada clic en <b>Siguiente</b> aplica una transición δ real, calculada con la gramática y la tabla LL(1) del proyecto.</p></header>
+<main>
+<div class="bar">
+ <label>Programa&nbsp; <select id="prog"></select></label>
+ <button id="reset">⏮ Reiniciar</button>
+ <button id="prev">◀ Anterior</button>
+ <button id="next" class="sig">Siguiente ▶</button>
+ <button id="end">Ir al final ⏭</button>
+ <span id="cont"></span>
+ <span style="font-size:12px;color:var(--dim)">Teclado: <kbd>→</kbd> siguiente · <kbd>←</kbd> anterior</span>
+</div>
+
+<div class="card"><h3>Entrada (tokens)</h3><div class="tokens" id="tokens"></div></div>
+
+<div class="card" style="margin-top:14px">
+ <h3>Autómata de pila: estados recorridos</h3>
+ <div id="apdwrap"><svg id="apd"></svg></div>
+ <div class="leyapd">Estado <b class="a">q[a]</b> = «el siguiente símbolo de la entrada es a». El <b class="m">lazo</b> sobre el estado es la regla (2) <i>expandir</i>: <code>ε, A / α</code>, no consume entrada. La <b class="v">flecha</b> al siguiente estado es la regla (3) <i>emparejar</i>: <code>b, a / ε</code>. q_f (doble círculo) es el único estado de aceptación. Un mismo estado puede aparecer más de una vez en el recorrido si se repite el símbolo.</div>
+</div>
+
+<div class="grid">
+ <div class="card stackbox"><h3>Pila</h3><div class="cima">▼ CIMA</div><div class="stack" id="stack"></div></div>
+ <div>
+  <div class="card">
+   <h3>Movimiento actual</h3>
+   <div><span class="estado" id="estado"></span><span class="badge" id="badge"></span></div>
+   <div class="delta" id="delta"></div>
+   <div class="expl" id="expl"></div>
+  </div>
+  <div class="card" style="margin-top:14px"><h3>Historial</h3><div class="histwrap" id="histwrap"><table class="hist" id="hist"></table></div></div>
+  <div class="card" style="margin-top:14px"><h3>Programa fuente</h3><pre class="src" id="src"></pre></div>
+ </div>
+</div>
+</main>
+<script>
+const DATOS=/*DATOS*/;
+const NOMBRE={0:"Inicio",1:"(1) Arrancar",2:"(2) Expandir",3:"(3) Emparejar",4:"(4) Aceptar"};
+const CLASES=["ID","ENTERO","REAL","CARACTER","CADENA","PREP"];
+const NS="http://www.w3.org/2000/svg";
+const DX=165,Y=150,R=32,X0=80;
+let D,P,i=0,nodos=[],aristas=[],lazos=[],total=0;
+const $=id=>document.getElementById(id);
+
+function esNT(s){return /^[A-Z][A-Za-z]*$/.test(s)&&s!=="Z0"&&!CLASES.includes(s)}
+function clase(s){return s==="Z0"?"z":esNT(s)?"nt":"t"}
+function corto(s,n){return s.length>n?s.slice(0,n-1)+"…":s}
+function el(tag,attrs,txt){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(txt!=null)e.textContent=txt;return e}
+function nx(j){return X0+j*DX}
+
+function construirAPD(){
+ const svg=$("apd");svg.innerHTML="";
+ const n=D.simbolos.length;          // tokens incluido $
+ total=n+2;                          // q_ini + n estados + q_f
+ svg.setAttribute("width",X0*2+(total-1)*DX);
+ svg.setAttribute("height",205);
+ const defs=el("defs",{});
+ [["fl","#565f89"],["flv","#9ece6a"],["flm","#bb9af7"],["flb","#3d59a1"]].forEach(([id,c])=>{
+  const m=el("marker",{id,viewBox:"0 0 10 10",refX:"9",refY:"5",markerWidth:"7",markerHeight:"7",orient:"auto-start-reverse"});
+  m.appendChild(el("path",{d:"M0,0 L10,5 L0,10 z",fill:c}));defs.appendChild(m)});
+ svg.appendChild(defs);
+ nodos=[];aristas=[];lazos=[];
+ svg.appendChild(el("line",{x1:nx(0)-60,y1:Y,x2:nx(0)-R-3,y2:Y,class:"edge","marker-end":"url(#fl)"}));
+ for(let j=0;j<total-1;j++){
+  const x1=nx(j)+R,x2=nx(j+1)-R-3;
+  const g=el("g",{class:"arista"});
+  g.appendChild(el("line",{x1,y1:Y,x2,y2:Y,class:"edge","marker-end":"url(#fl)"}));
+  let lab;
+  if(j===0)lab=`${D.simbolos[0]}, Z0 / Programa Z0`;
+  else if(j===total-2)lab="ε, Z0 / Z0";
+  else lab=`${D.simbolos[j]}, ${D.simbolos[j-1]} / ε`;
+  const t=el("text",{x:(x1+x2)/2,y:Y+24,class:"elab"},corto(lab,14));
+  t.appendChild(el("title",{},lab));
+  g.appendChild(t);svg.appendChild(g);aristas.push(g);
+ }
+ for(let j=0;j<total;j++){
+  const x=nx(j);
+  if(j>=1&&j<=n){
+   const g=el("g",{class:"lazo"});
+   g.appendChild(el("path",{d:`M ${x-15} ${Y-R+5} C ${x-48} ${Y-105}, ${x+48} ${Y-105}, ${x+15} ${Y-R+5}`,class:"edge","marker-end":"url(#fl)"}));
+   g.appendChild(el("rect",{class:"lbg",x:x-140,y:Y-128,width:280,height:24,rx:5}));
+   g.appendChild(el("text",{x,y:Y-111,class:"llab"},""));
+   svg.appendChild(g);lazos[j]=g;
+  }
+ }
+ for(let j=0;j<total;j++){
+  const x=nx(j),g=el("g",{class:"nodo"});
+  g.appendChild(el("circle",{cx:x,cy:Y,r:R}));
+  if(j===total-1)g.appendChild(el("circle",{cx:x,cy:Y,r:R-6,class:"inner"}));
+  const name=j===0?"q_ini":j===total-1?"q_f":`q[${corto(D.simbolos[j-1],6)}]`;
+  g.appendChild(el("text",{x,y:Y+4},name));
+  svg.appendChild(g);nodos.push(g);
+ }
+}
+
+function nodoDe(p){return p.regla===0?0:p.regla===4?total-1:p.pos+1}
+function aristaDe(p){return p.regla===1?0:p.regla===3?p.pos:p.regla===4?total-2:-1}
+function reinicia(e,c){e.classList.remove(c);void e.getBoundingClientRect();e.classList.add(c)}
+
+function pintarAPD(p,anim){
+ const nAct=nodoDe(p),aAct=aristaDe(p);
+ nodos.forEach((g,j)=>{g.classList.toggle("visit",j<nAct);g.classList.toggle("actual",j===nAct);g.classList.toggle("acepta",p.regla===4&&j===nAct)});
+ aristas.forEach((g,j)=>{
+  const vis=j<nAct,act=j===aAct;
+  g.classList.toggle("visit",vis&&!act);g.classList.remove("activa");
+  g.querySelector("line").setAttribute("marker-end",act?"url(#flv)":vis?"url(#flb)":"url(#fl)");
+  if(act)anim?reinicia(g,"activa"):g.classList.add("activa");
+ });
+ lazos.forEach((g,j)=>{if(!g)return;g.classList.remove("activa");
+  g.querySelector("path").setAttribute("marker-end","url(#fl)")});
+ if(p.regla===2){
+  const g=lazos[nAct];
+  const der=p.prod.split(" → ")[1];
+  g.querySelector("text").textContent=corto(`ε, ${p.pop} / ${der}`,38);
+  g.querySelector("path").setAttribute("marker-end","url(#flm)");
+  anim?reinicia(g,"activa"):g.classList.add("activa");
+ }
+ const w=$("apdwrap");
+ w.scrollTo({left:Math.max(0,nx(nAct)-w.clientWidth/2),behavior:anim?"smooth":"auto"});
+}
+
+function explica(p){
+ const s=D.simbolos;
+ switch(p.regla){
+ case 0:return "La pila solo contiene <b>Z0</b> (el fondo) y el autómata está en <b>q_ini</b>. Aún no se ha leído ningún token. Pulsa <b>Siguiente</b>.";
+ case 1:return `Regla (1): se lee el primer token <b>${s[0]}</b>, se guarda en el estado (<b>q[${s[0]}]</b>) y se apila <b>Programa</b> encima de Z0.`;
+ case 2:return p.push
+  ?`Regla (2): la cima es el no terminal <b>${p.pop}</b> y el siguiente símbolo es <b>${s[p.pos]}</b>. La tabla LL(1) indica <b>${p.prod}</b>, así que la cima se reemplaza por su lado derecho. El estado no cambia y <i>no se consume entrada</i> (lazo morado).`
+  :`Regla (2): la cima es <b>${p.pop}</b> y, con <b>${s[p.pos]}</b> como siguiente símbolo, la producción es <b>${p.prod}</b>. El no terminal desaparece sin consumir entrada.`;
+ case 3:return `Regla (3): la cima <b>${p.pop}</b> coincide con el símbolo guardado en el estado. Se desapila, se tacha en la entrada y se lee el siguiente (<b>${s[p.pos]}</b>), que pasa al nuevo estado <b>q[${s[p.pos]}]</b> (flecha verde). Es la única regla que avanza en la entrada.`;
+ case 4:return "Regla (4): ya se leyó <b>$</b> y en la pila solo queda <b>Z0</b>. No queda nada pendiente: el autómata pasa a <b>q_f</b> y <b>acepta</b> el programa.";}
+}
+
+function render(anim){
+ const p=P[i];
+ const T=$("tokens");T.innerHTML="";
+ D.lexemas.forEach((l,k)=>{const s=document.createElement("span");s.className="tok"+(k<p.pos?" done":k===p.pos?" cur":"");s.textContent=l;T.appendChild(s)});
+ const S=$("stack");S.innerHTML="";
+ if(anim&&(p.regla===2||p.regla===3)){
+  const g=document.createElement("div");g.className="cell ghost "+clase(p.pop);
+  g.textContent=p.regla===2&&!p.push?p.pop+" → ε":p.pop;S.appendChild(g);
+ }
+ const nuevos=anim?(p.regla===1?1:p.regla===2?p.push:0):0;
+ p.pila.forEach((s,k)=>{const c=document.createElement("div");
+  c.className="cell "+clase(s)+(k===0?" top":"")+(k<nuevos?" push":"");
+  if(k<nuevos)c.style.animationDelay=(0.35+(nuevos-1-k)*0.18)+"s";
+  c.textContent=s;S.appendChild(c)});
+ pintarAPD(p,anim);
+ $("estado").textContent=p.estado;
+ const b=$("badge");b.textContent=NOMBRE[p.regla];b.className="badge r"+p.regla;
+ const d=$("delta");d.textContent=p.delta;d.className="delta r"+p.regla;
+ $("expl").innerHTML=explica(p);
+ $("cont").textContent=i===0?`Inicio · ${P.length-2} movimientos`:`Movimiento ${i-1} de ${P.length-2}`;
+ $("prev").disabled=i===0;$("reset").disabled=i===0;
+ $("next").disabled=i===P.length-1;$("end").disabled=i===P.length-1;
+ $("next").textContent=i===P.length-1?"✓ Aceptado":"Siguiente ▶";
+ const H=$("hist");H.innerHTML="<tr><th>#</th><th>Regla</th><th>Transición</th></tr>";
+ for(let k=Math.max(1,i-80);k<=i;k++){const q=P[k];const tr=document.createElement("tr");
+  tr.className="r"+q.regla+(k===i?" cur":"");tr.innerHTML=`<td>${k-1}</td><td>${NOMBRE[q.regla]}</td><td></td>`;
+  tr.lastChild.textContent=q.delta;H.appendChild(tr)}
+ $("histwrap").scrollTop=1e6;
+}
+
+let bloqueo=false;
+function sig(){if(bloqueo||i>=P.length-1)return;i++;render(true);bloqueo=true;setTimeout(()=>bloqueo=false,450)}
+function ant(){if(i>0){i--;render(false)}}
+function cargar(){D=DATOS[sel.value];P=D.pasos;i=0;$("src").textContent=D.src;construirAPD();render(false)}
+
+const sel=$("prog");
+Object.keys(DATOS).forEach(k=>{const o=document.createElement("option");o.value=k;o.textContent=k;sel.appendChild(o)});
+sel.onchange=cargar;
+$("next").onclick=sig;$("prev").onclick=ant;
+$("reset").onclick=()=>{i=0;render(false)};
+$("end").onclick=()=>{i=P.length-1;render(false)};
+document.addEventListener("keydown",e=>{if(e.target.tagName==="SELECT")return;
+ if(e.key==="ArrowRight"){e.preventDefault();sig()} if(e.key==="ArrowLeft"){e.preventDefault();ant()}});
+cargar();
+</script></body></html>

@@ -23,7 +23,7 @@ Dado un archivo `.c`, genera en `salida/<nombre>/`:
 | `semantico.py` | Análisis semántico |
 | `documentacion.py` | Generación del PDF de documentación |
 | `test_compilador.py` | Pruebas |
-| `animacion.py` | Genera `animacion_apd.html` |
+| `animacion.py` | Genera `animacion_apd.html` a partir de `plantilla_animacion.html` |
 | `ejemplos/` | Programas con errores léxicos, sintácticos y semánticos |
 | `documentos/` | Diagramas |
 | `salida/` | Resultados de ejemplo |
@@ -47,7 +47,7 @@ python main.py ejemplos/error_lexico.c -o mi_salida
 
 ## Animación del autómata de pila
 
-Abre `animacion_apd.html` en el navegador para ver, paso a paso, cómo cambian la pila, el estado y la entrada (incluye el ejemplo de 41 movimientos del documento). Para regenerarla o añadir programas propios:
+Abre `animacion_apd.html` en el navegador para ver, paso a paso, cómo cambian el autómata (estados y transiciones), la pila y la entrada; se avanza con el botón **Siguiente** (incluye el ejemplo de 41 movimientos del documento). Para regenerarla o añadir programas propios:
 
 ```bash
 python animacion.py
