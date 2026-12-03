@@ -57,7 +57,7 @@ python animacion.py mi_programa.c
 
 ## Animación del analizador léxico
 
-`animacion_lexico.html` muestra cómo el escáner lee el código carácter por carácter, el autómata finito de cada clase de token y cómo se llena la tabla de tokens. Se regenera con `python animacion_lexico.py`.
+`animacion_lexico.html` muestra cómo el escáner lee el código carácter por carácter, cómo se llena la tabla de tokens y, para cada token, los movimientos que hace el autómata de pila al recibirlo (estados, transiciones y pila). Se regenera con `python animacion_lexico.py`.
 
 ## Guion de la presentación
 

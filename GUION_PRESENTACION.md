@@ -1,4 +1,4 @@
-# Guion de presentación: Analizador léxico, sintáctico y semántico de un subconjunto de C
+﻿# Guion de presentación: Analizador léxico, sintáctico y semántico de un subconjunto de C
 
 **Duración estimada:** 18 minutos más preguntas.
 **Orden:** Leo → Cesar → Rico → Cesar → Leo.
@@ -54,18 +54,21 @@ python main.py entrada.c
 
 > "El analizador léxico lee el archivo **carácter por carácter** y siempre toma el **lexema más largo posible**. Vamos a verlo."
 
-Pulsen **Siguiente** y comenten estos pasos:
+Pulsen **Siguiente** despacio: primero se ilumina el lexema carácter por carácter y después el panel del autómata de pila muestra sus movimientos uno por uno. Comenten estos pasos:
 
 1. **`#include <stdio.h>`**
    > "La directiva se reconoce como un solo token de tipo PREPROCESADOR."
 2. **`int`**
-   > "Aquí ven el autómata finito de los identificadores. Empieza con una letra y sigue con letras o dígitos. Al terminar se busca el lexema en la lista de palabras reservadas. `int` sí está, así que es PALABRA_RESERVADA. `total` no está, así que es IDENTIFICADOR."
+   > "El patrón de los identificadores es una letra seguida de letras o dígitos. Al terminar se busca el lexema en la lista de palabras reservadas. `int` sí está, así que es PALABRA_RESERVADA. `total` no está, así que es IDENTIFICADOR."
 3. **`// contador`**
    > "Los comentarios y los espacios se descartan. No generan tokens, pero se cuentan los saltos de línea para que las posiciones salgan correctas."
 4. **`3.14`**
-   > "El autómata de los números tiene dos estados de aceptación. Si solo hay dígitos, acepta ENTERO. Si hay un punto y más dígitos, acepta REAL."
+   > "Si solo hay dígitos, el token es ENTERO. Si hay un punto y más dígitos, es REAL."
 5. **`<=`**
    > "Esta es la regla del lexema más largo. Se prueba primero el operador de dos caracteres. Si leyéramos `<` y luego `=`, el significado cambiaría."
+
+**Panel "Autómata de pila: qué hace con este token"** (señálenlo en cualquiera de los pasos anteriores, por ejemplo en `int total`):
+> "Abajo a la derecha ven qué pasa con cada token cuando sale del léxico. El token llega al **autómata de pila** que explicará Rico. Con la flecha verde el autómata lo lee y pasa al estado `q[int]`. Luego, con el lazo morado, expande no terminales en la pila sin consumir nada, hasta que la cima coincide con el token. Es decir, el léxico produce los tokens uno por uno y el autómata de pila los va consumiendo."
 
 Cambien al programa **"error_lexico.c"** y pulsen **Ir al final**.
 

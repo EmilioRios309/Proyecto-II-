@@ -7,6 +7,7 @@ import json
 import os
 import sys
 
+import animacion
 import lexer
 
 BASE = os.path.dirname(os.path.abspath(__file__))
@@ -67,17 +68,36 @@ def simular(src):
             pasos.append({"k": "err", "ini": p, "fin": p + max(1, corte), "texto": seg[:max(1, corte)],
                           "msg": d.msg, "linea": d.linea, "col": d.col})
 
-    for t in toks:
+    grupos = movimientos_apd(src) if not diags else None
+    for k, t in enumerate(toks):
         if t.tipo == "EOF":
             hueco(cursor, len(src))
-            pasos.append({"k": "eof", "ini": len(src), "fin": len(src)})
+            pasos.append({"k": "eof", "ini": len(src), "fin": len(src), "apd": grupos[k] if grupos else None})
             break
         p = pos(t.linea, t.col)
         hueco(cursor, p)
         pasos.append({"k": "tok", "ini": p, "fin": p + len(t.lexema), "tipo": t.tipo,
-                      "lexema": t.lexema, "linea": t.linea, "col": t.col})
+                      "lexema": t.lexema, "linea": t.linea, "col": t.col,
+                      "apd": grupos[k] if grupos else None})
         cursor = p + len(t.lexema)
     return pasos
+
+
+def movimientos_apd(src):
+    """Agrupa los movimientos del automata de pila por el token que los provoca.
+    Al token k le tocan: la transicion que lo lee (regla 1 para el primero, regla 3
+    para los demas) y las expansiones (regla 2) hechas en el estado q[token k].
+    Al ultimo ($) tambien le toca la aceptacion (regla 4)."""
+    _, sims, apd = animacion.simular(src)
+    grupos = [{"simbolo": s, "antes": None, "movs": []} for s in sims]
+    previo = apd[0]
+    for paso in apd[1:]:
+        g = grupos[paso["pos"]]
+        if g["antes"] is None:
+            g["antes"] = {"estado": previo["estado"], "pila": previo["pila"]}
+        g["movs"].append(paso)
+        previo = paso
+    return grupos
 
 
 def construir(extra):
