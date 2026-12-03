@@ -59,10 +59,6 @@ python animacion.py mi_programa.c
 
 `animacion_lexico.html` muestra cómo el escáner lee el código carácter por carácter, cómo se llena la tabla de tokens y, para cada token, los movimientos que hace el autómata de pila al recibirlo (estados, transiciones y pila). Se regenera con `python animacion_lexico.py`.
 
-## Guion de la presentación
-
-Ver `GUION_PRESENTACION.md`.
-
 ## Pruebas
 
 ```bash
@@ -70,3 +66,7 @@ python -m unittest test_compilador.py
 ```
 
 Documentación completa: `Documentacion_Analizador_C.pdf`.
+
+## Uso de inteligencia artificial
+
+En el desarrollo de este proyecto se usaron herramientas de inteligencia artificial como apoyo. En particular, el asistente Kiro se usó para crear las animaciones (`animacion.py`, `animacion_lexico.py` y sus plantillas HTML), redactar este README y explicar el funcionamiento del código.
